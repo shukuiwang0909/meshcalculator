@@ -1,0 +1,78 @@
+---
+/**
+ * Measurement tags for the site, read from lib/site-config.json (analyticsTags).
+ *
+ * Renders no visible markup: only the vendor <script> elements (plus the
+ * bootstrap lines a vendor requires before its script runs), and only on a
+ * production build (`astro build`, where import.meta.env.PROD is true).
+ * Nothing is emitted by `astro dev` or any non-production build.
+ *
+ * Every address in this file is one of the five vendor addresses; ids, tokens
+ * and the Plausible script URL come from the config, so a later id change
+ * needs no code change.
+ */
+import siteConfig from "../../lib/site-config.json";
+
+interface AnalyticsTags {
+  ga4?: string;
+  clarity?: string;
+  gtm?: string;
+  cloudflare?: string;
+  plausible?: { src?: string; domain?: string };
+}
+
+const tags: AnalyticsTags = (siteConfig as { analyticsTags?: AnalyticsTags }).analyticsTags ?? {};
+
+const isProduction = import.meta.env.PROD;
+
+const ga4Bootstrap = tags.ga4
+  ? [
+      "window.dataLayer = window.dataLayer || [];",
+      "window.gtag = function () { window.dataLayer.push(arguments); };",
+      'window.gtag("js", new Date());',
+      `window.gtag("config", ${JSON.stringify(tags.ga4)});`,
+    ].join("\n")
+  : "";
+
+const clarityBootstrap = tags.clarity
+  ? "window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };"
+  : "";
+
+const gtmBootstrap = tags.gtm
+  ? [
+      "window.dataLayer = window.dataLayer || [];",
+      'window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });',
+    ].join("\n")
+  : "";
+
+const cloudflareBeacon = tags.cloudflare ? JSON.stringify({ token: tags.cloudflare }) : "";
+---
+
+{isProduction && tags.ga4 && (
+  <Fragment>
+    <script is:inline set:html={ga4Bootstrap}></script>
+    <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${tags.ga4}`}></script>
+  </Fragment>
+)}
+
+{isProduction && tags.clarity && (
+  <Fragment>
+    <script is:inline set:html={clarityBootstrap}></script>
+    <script is:inline async src={`https://www.clarity.ms/tag/${tags.clarity}`}></script>
+  </Fragment>
+)}
+
+{isProduction && tags.gtm && (
+  <Fragment>
+    <script is:inline set:html={gtmBootstrap}></script>
+    <script is:inline async src={`https://www.googletagmanager.com/gtm.js?id=${tags.gtm}`}></script>
+  </Fragment>
+)}
+
+{isProduction && tags.cloudflare && (
+  <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={cloudflareBeacon}></script>
+)}
+
+{isProduction && tags.plausible?.src && (
+  <script is:inline defer src={tags.plausible.src} data-domain={tags.plausible.domain ?? ""}></script>
+)}
