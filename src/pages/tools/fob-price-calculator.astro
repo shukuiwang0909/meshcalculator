@@ -1,7 +1,18 @@
 ---
+/**
+ * Growth word map — lastModified: 2026-12-11
+ * Route: /tools/fob-price-calculator/
+ * Main keyword: FOB price calculator
+ * Variant keywords: FOB USD, FOB price, calculate FOB USD price, FOB vs CIF cost, FOB shipping cost
+ * Headings carrying them: H1 "FOB Price Calculator"; H2 "How to Calculate FOB USD Price";
+ * H2 "FOB Price FAQs" with questions covering what an FOB price is, calculating an FOB USD price,
+ * FOB vs CIF cost, and whether FOB includes shipping.
+ */
 import Base from "../../layouts/Base.astro";
+import FaqJsonLd from "../../components/FaqJsonLd.astro";
 
 const origin = "https://meshcalculator.com";
+const lastModified = "2026-12-11";
 
 const extraJsonLd = [
   {
@@ -10,41 +21,36 @@ const extraJsonLd = [
     url: `${origin}/tools/fob-price-calculator/`,
     applicationCategory: "UtilityApplication",
     operatingSystem: "Web",
+    dateModified: lastModified,
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     description: "Free online tool to convert Chinese factory RMB prices to FOB USD, EUR, or GBP export quotes including domestic freight, profit margin, and live exchange rate conversion for wire mesh sourcing.",
   },
+];
+
+const faqItems = [
   {
-    "@type": "FAQPage",
-    mainEntity: [
-      {
-        "@type": "Question",
-        name: "What does FOB mean in wire mesh exports?",
-        acceptedAnswer: { "@type": "Answer", text: "FOB (Free On Board) means the seller covers all costs until the goods are loaded onto the vessel at the port of shipment. For Anping wire mesh, this includes factory price, domestic trucking to Tianjin or Qingdao port, and export documentation fees." },
-      },
-      {
-        "@type": "Question",
-        name: "What costs are included in a wire mesh FOB price?",
-        acceptedAnswer: { "@type": "Answer", text: "A typical FOB price includes the factory unit cost, domestic freight from Anping to port (approximately ¥3,000–5,000 per container), customs clearance and port handling fees (¥800–1,500), and the exporter's profit margin." },
-      },
-      {
-        "@type": "Question",
-        name: "Which exchange rate should I use for wire mesh quotes?",
-        acceptedAnswer: { "@type": "Answer", text: "Use the mid-market rate as a reference. The calculator can fetch a live USD/CNY rate automatically. Note that bank transaction rates may be 0.5–2% worse than the mid-market rate — always confirm the rate with your bank before finalizing contracts." },
-      },
-      {
-        "@type": "Question",
-        name: "What profit margin is typical for wire mesh trading companies?",
-        acceptedAnswer: { "@type": "Answer", text: "Margins for wire mesh trading typically range from 8–20%. Commodity products with high competition (standard welded panels, barbed wire) sit at the lower end; specialty or custom products (fine stainless mesh, specialty coatings) command higher margins." },
-      },
-    ],
+    question: "What is FOB price?",
+    answer: "FOB (Free On Board) price is the seller's export price at the named Chinese port. It includes the factory cost, domestic transport to the port, export handling, and the seller's margin. The buyer pays for ocean freight, insurance, and destination costs.",
+  },
+  {
+    question: "How do I calculate FOB USD price?",
+    answer: "Add the RMB factory price to domestic freight and export handling per unit, apply your markup, and divide the result by the USD/CNY exchange rate. This tool calculates the FOB USD unit price and total order value automatically.",
+  },
+  {
+    question: "What is the difference between FOB price and CIF cost?",
+    answer: "FOB price covers goods delivered and loaded on board at the origin port. CIF cost adds ocean freight and marine insurance to the destination port. Import duties, destination taxes, customs clearance, and final delivery remain separate.",
+  },
+  {
+    question: "Does the FOB price include shipping?",
+    answer: "It includes origin-side shipping: normally trucking to the named port, export handling, and loading on board. It does not include the main ocean freight from China to your destination port, which you arrange separately under FOB.",
   },
 ];
 ---
 
-<Base title="FOB Price Calculator — Multi-Currency Export Quote Tool | MeshCalculator" description="Convert RMB factory price to FOB USD/EUR/GBP quotes. Includes freight estimation, profit margin, and real-time exchange rates. Free tool for wire mesh sourcing." extraJsonLd={extraJsonLd}>
+<Base title="FOB Price Calculator: FOB USD Quotes | MeshCalculator" description="Free FOB price calculator for USD export quotes. Calculate FOB USD unit and order costs from RMB price, freight, margin and exchange rate." extraJsonLd={extraJsonLd}>
   <section class="max-w-4xl mx-auto px-4 py-12">
     <h1 class="text-3xl font-bold text-theme-primary">FOB Price Calculator</h1>
-    <p class="mt-2 text-theme-secondary">Convert Chinese factory price (RMB) to FOB export quotes in USD, EUR, or GBP. Includes freight, profit margin, and exchange rate conversion.</p>
+    <p class="mt-2 text-theme-secondary">Use this FOB price calculator to turn a Chinese factory RMB quote into a FOB USD unit price and total order value, including domestic freight, your margin, and the selected exchange rate. It is designed for overseas wire mesh buyers, importers, sourcing agents, and trading companies comparing factory quotes before requesting a formal FOB USD or CIF shipping quotation.</p>
 
     <div class="mt-8 bg-theme-card border border-theme rounded-xl p-6 grid md:grid-cols-2 gap-6">
       <div class="space-y-4">
@@ -127,7 +133,7 @@ const extraJsonLd = [
     </div>
 
     <div class="mt-10 prose max-w-none text-theme-secondary">
-      <h2 class="text-xl font-bold text-theme-primary">How FOB Pricing Works</h2>
+      <h2 class="text-xl font-bold text-theme-primary">How to Calculate FOB USD Price</h2>
       <p>
         FOB (Free On Board) means the seller covers all costs until the goods are loaded on the vessel at the port of shipment. 
         For Anping wire mesh exports, this typically includes:
@@ -156,7 +162,21 @@ const extraJsonLd = [
         </p>
       </div>
     </div>
+
+    <section class="mt-10" aria-labelledby="fob-faq-heading">
+      <h2 id="fob-faq-heading" class="text-xl font-bold text-theme-primary mb-4">FOB Price FAQs</h2>
+      <div class="space-y-3">
+        {faqItems.map((item) => (
+          <details class="bg-theme-card border border-theme rounded-lg p-4">
+            <summary class="font-semibold text-theme-primary cursor-pointer">{item.question}</summary>
+            <p class="mt-2 text-sm text-theme-secondary">{item.answer}</p>
+          </details>
+        ))}
+      </div>
+    </section>
   </section>
+
+  <FaqJsonLd items={faqItems} />
 
   <script>
     const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
