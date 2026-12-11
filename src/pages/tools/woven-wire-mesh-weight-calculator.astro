@@ -1,7 +1,22 @@
 ---
+/*
+ * Growth word map — updated 2026-12-11
+ * Route: /tools/woven-wire-mesh-weight-calculator/
+ * lastModified: 2026-12-11
+ * Main keyword: wire mesh weight calculator — <title>, single <h1>, H2 "Wire Mesh Weight Calculator FAQ"
+ * Variant keywords and headings:
+ * - steel mesh weight calculator — H2 "Steel Mesh Weight" and FAQ question
+ * - mesh weight calculator — opening paragraph and FAQ question
+ * - steel mesh weight — H2 "Steel Mesh Weight"
+ * - stainless steel mesh weight — H2 "Steel Mesh Weight" and FAQ question
+ * - wire mesh weight per square meter — H2 "Wire Mesh Weight Formula" and FAQ question
+ * - steel mesh roll weight — H2 "Steel Mesh Weight" and FAQ question
+ */
 import Base from "../../layouts/Base.astro";
+import FaqJsonLd from "../../components/FaqJsonLd.astro";
 
 const origin = "https://meshcalculator.com";
+const lastModified = "2026-12-11";
 
 const extraJsonLd = [
   {
@@ -11,39 +26,37 @@ const extraJsonLd = [
     applicationCategory: "UtilityApplication",
     operatingSystem: "Web",
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-    description: "Free online tool to calculate the theoretical weight of woven wire mesh per m² or lb/ft² from mesh count and wire diameter, supporting plain and twill weave in stainless steel, brass, copper, and aluminum.",
+    description: "Free online wire mesh weight calculator for woven and steel mesh, calculating kg/m² or lb/ft² from mesh count, wire diameter, and material density with plain and twill weave support.",
+  },
+];
+
+const faqItems = [
+  {
+    question: "How do you calculate wire mesh weight per square meter?",
+    answer: "For plain-weave mesh, calculate kg/m² = 0.0618 × ρ × mesh × d², where ρ is density in g/cm³, mesh is openings per inch, and d is wire diameter in mm. Twill weave uses approximately twice the wire length, so double the plain-weave result.",
   },
   {
-    "@type": "FAQPage",
-    mainEntity: [
-      {
-        "@type": "Question",
-        name: "What is the formula for woven wire mesh weight?",
-        acceptedAnswer: { "@type": "Answer", text: "Plain-weave woven mesh weight per m² is calculated as: kg/m² = 0.0618 × ρ × mesh × d², where ρ is material density in g/cm³, mesh is openings per inch, and d is wire diameter in mm. Twill weave uses approximately twice the wire length and thus doubles this value." },
-      },
-      {
-        "@type": "Question",
-        name: "How does mesh count affect the weight of woven wire mesh?",
-        acceptedAnswer: { "@type": "Answer", text: "Weight increases linearly with mesh count for the same wire diameter — doubling the mesh count doubles the weight per m². Higher mesh counts also reduce the opening size, so the wire diameter must be reduced proportionally to keep a usable aperture." },
-      },
-      {
-        "@type": "Question",
-        name: "What is the difference in weight between plain weave and twill weave?",
-        acceptedAnswer: { "@type": "Answer", text: "Twill weave uses roughly twice the wire length of plain weave because each wire passes over and under two wires at a time instead of one, creating a longer crimp path. This approximately doubles the weight per m² for the same mesh count and wire diameter." },
-      },
-      {
-        "@type": "Question",
-        name: "How accurate is the woven wire mesh weight calculation?",
-        acceptedAnswer: { "@type": "Answer", text: "The result is a theoretical value for plain weave without crimp deduction. Actual roll weight typically varies ±5% with weaving tension, wire diameter tolerance, and edge finish. Use it to compare supplier quotes and estimate freight — always confirm with your factory." },
-      },
-    ],
+    question: "How does a wire mesh weight calculator work?",
+    answer: "This mesh weight calculator multiplies material density, mesh count, and the square of wire diameter by the plain-weave constant 0.0618. It also derives aperture as 25.4 ÷ mesh − wire diameter and estimates open area.",
+  },
+  {
+    question: "Can I use this as a steel mesh weight calculator for stainless steel?",
+    answer: "Yes. Select carbon steel at 7.85 g/cm³ or stainless steel 304/316 at 7.9 g/cm³, then enter the actual mesh count and wire diameter. Stainless steel woven mesh is only slightly heavier than carbon steel mesh of identical dimensions.",
+  },
+  {
+    question: "Is a mesh weight calculator the same for woven and welded mesh?",
+    answer: "No. This calculator is for woven wire mesh. Welded mesh uses pitch-based wire lengths and a different formula, so use a welded wire mesh weight calculator for welded panels and rolls.",
+  },
+  {
+    question: "How do I calculate steel mesh roll weight from kg/m²?",
+    answer: "Multiply the calculated steel mesh weight per square meter by the roll width in meters and the roll length in meters: kg/roll = kg/m² × width × length. The result is theoretical; allow about ±5% for manufacturing and edge-finish variation.",
   },
 ];
 ---
-<Base title="Woven Wire Mesh Weight Calculator — Free | MeshCalculator" description="Calculate woven wire mesh weight (kg/m² or lb/ft²) from mesh count and wire diameter. Stainless steel, plain and twill weave. Free, no signup." extraJsonLd={extraJsonLd}>
+<Base title="Wire Mesh Weight Calculator — Free | MeshCalculator" description="Wire mesh weight calculator for woven and steel mesh: calculate kg/m² or lb/ft² from mesh count, wire diameter and material density. Free, no signup." extraJsonLd={extraJsonLd} lastModified={lastModified}>
   <section class="max-w-4xl mx-auto px-4 py-12">
-    <h1 class="text-3xl font-bold text-theme-primary">Woven Wire Mesh Weight Calculator</h1>
-    <p class="mt-2 text-theme-secondary">Theoretical weight for plain-weave wire mesh. Used for freight estimation and quote comparison.</p>
+    <h1 class="text-3xl font-bold text-theme-primary">Wire Mesh Weight Calculator</h1>
+    <p class="mt-2 text-theme-secondary">A practical mesh weight calculator for plain and twill woven wire mesh, including carbon steel and stainless steel. Use the theoretical result to compare quotes and estimate freight.</p>
 
     <div class="mt-8 bg-theme-card border border-theme rounded-xl p-6 grid md:grid-cols-2 gap-6">
       <div class="space-y-4">
@@ -101,7 +114,7 @@ const extraJsonLd = [
     </div>
 
     <div class="mt-10 prose max-w-none text-theme-secondary">
-      <h2 class="text-xl font-bold text-theme-primary">How it works</h2>
+      <h2 class="text-xl font-bold text-theme-primary">Wire Mesh Weight Formula</h2>
       <p>
         Weight per square meter for plain-weave mesh is calculated as:
       </p>
@@ -118,6 +131,32 @@ const extraJsonLd = [
         Use it to compare quotes and estimate freight — always confirm with your factory.
       </p>
     </div>
+
+    <section class="mt-10 prose max-w-none text-theme-secondary">
+      <h2 class="text-xl font-bold text-theme-primary">Steel Mesh Weight</h2>
+      <p>
+        Steel mesh weight and stainless steel mesh weight follow the same geometry: heavier wire increases weight with the square of wire diameter, while a higher mesh count increases the number of wires per meter. Carbon steel has a density of 7.85 g/cm³; stainless steel 304/316 is approximately 7.9 g/cm³.
+      </p>
+      <p class="bg-theme-tertiary border border-theme rounded-lg px-4 py-3 font-mono text-sm text-theme-primary">
+        kg/m² = 0.0618 × ρ × mesh × d²<br />
+        kg/roll = kg/m² × roll width (m) × roll length (m)
+      </p>
+      <p>
+        Here, aperture is 25.4 ÷ mesh − d. For 100-mesh, 0.10 mm stainless steel mesh, the calculator gives approximately 0.49 kg/m²; a theoretical 1 m × 30 m roll is therefore about 14.7 kg before manufacturing variation.
+      </p>
+    </section>
+
+    <section class="mt-10">
+      <h2 class="text-xl font-bold text-theme-primary mb-4">Wire Mesh Weight Calculator FAQ</h2>
+      <div class="space-y-4">
+        {faqItems.map((item) => (
+          <article class="bg-theme-card border border-theme rounded-lg p-4">
+            <h3 class="font-semibold text-theme-primary">{item.question}</h3>
+            <p class="mt-2 text-sm text-theme-secondary">{item.answer}</p>
+          </article>
+        ))}
+      </div>
+    </section>
   </section>
 
   <script>
@@ -228,4 +267,5 @@ Calculated with MeshCalculator`;
         </a>
     </div>
   </section>
+  <FaqJsonLd items={faqItems} />
 </Base>
