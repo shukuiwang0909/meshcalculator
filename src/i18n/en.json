@@ -12,7 +12,7 @@
     "title1": "Calculate Wire Mesh Specs.",
     "title2": "Source Direct",
     "title3": "from Anping Factories.",
-    "subtitle": "Free weight calculators, spec charts, and a directory of real factories in China's wire mesh capital. No signup. No paid rankings. No trading companies.",
+    "subtitle": "Our free mesh calculator turns mesh count, wire diameter and roll width into kg/m² and roll weight. Spec charts and a directory of real factories in China's wire mesh capital — no signup, no paid rankings, no trading companies.",
     "tryCalculator": "Try the Calculator",
     "browseFactories": "Browse Factories",
     "stats": {
@@ -20,6 +20,58 @@
       "factories": "Anping Factories",
       "free": "Free Access"
     }
+  },
+  "weightCalculator": {
+    "badge": "Free tool",
+    "title": "Wire Mesh Weight Calculator",
+    "desc": "Enter mesh count, wire diameter and roll width — this mesh weight calculator returns kg/m² and the weight of a whole roll with the same plain-weave formula as our full tool page.",
+    "material": "Material (density)",
+    "meshCount": "Mesh count (per inch)",
+    "wireDiameter": "Wire diameter (mm)",
+    "width": "Roll width (m)",
+    "rollLength": "Roll length (m)",
+    "compute": "Calculate weight",
+    "weightPerArea": "Weight per m²",
+    "weightPerRoll": "Weight per roll",
+    "note": "Plain weave: kg/m² = 0.0618 × ρ × mesh × d² (ρ in g/cm³, d in mm). This is the wiremesh calculator figure factories quote back — theoretical, ±5%, confirm with your supplier."
+  },
+  "workedExample": {
+    "badge": "Worked example",
+    "title": "100 mesh × 0.10 mm wire: the formula and the result",
+    "desc": "The spec most filtration buyers start with: 100 mesh stainless steel filter cloth, 0.10 mm wire, plain weave, 1.0 m wide × 30 m roll. The mesh calculator in the first screen runs exactly this arithmetic.",
+    "formula": "kg/m² = 0.0618 × ρ × mesh × d²",
+    "steps": [
+      "Spec from the buyer: 100 mesh (100 openings per linear inch), wire diameter d = 0.10 mm, stainless steel ρ = 7.9 g/cm³, roll 1.0 m wide × 30 m long.",
+      "Substitute into the plain-weave formula: kg/m² = 0.0618 × 7.9 × 100 × 0.10²",
+      "Solve: kg/m² = 0.0618 × 7.9 × 100 × 0.01 = 0.488 kg/m² (0.100 lb/ft²)",
+      "Roll weight: 0.488 kg/m² × 1.0 m width × 30 m length = 14.65 kg per roll",
+      "Opening and open area: 25.4 ÷ 100 − 0.10 = 0.154 mm (154 µm); open area 36.8%"
+    ],
+    "resultLabel": "Result for 100 mesh × 0.10 mm",
+    "resultValue": "0.488 kg/m² · 14.65 kg per 1 m × 30 m roll",
+    "note": "Theoretical plain-weave value — real roll weight moves ±5% with weaving tension and edge trim. The same numbers appear in the site's full mesh weight calculator, so a 100 mesh × 0.10 mm spec reads the same everywhere."
+  },
+  "nextSteps": {
+    "badge": "Next steps",
+    "title": "After the mesh calculator: three tools that finish the job",
+    "desc": "You now have kg/m² and roll weight. These three pages take the same numbers to a micron spec, a FOB quote and a container plan.",
+    "items": [
+      {
+        "href": "/tools/micron-conversion-table/",
+        "title": "Mesh ↔ micron table",
+        "desc": "Turn mesh count into micron, mm and inch openings — the filtration number buyers and spec sheets ask for."
+      },
+      {
+        "href": "/tools/fob-price-calculator/",
+        "title": "FOB price calculator",
+        "desc": "Convert an RMB factory price into a FOB USD/EUR/GBP quote with your own freight, quantity and margin inputs."
+      },
+      {
+        "href": "/tools/container-loading-calculator/",
+        "title": "Container loading calculator",
+        "desc": "Check how many rolls of your new roll weight fit in a 20ft or 40ft container before you book freight."
+      }
+    ]
   },
   "tools": {
     "badge": "Free Tools",
