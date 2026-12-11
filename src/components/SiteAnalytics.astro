@@ -2,10 +2,11 @@
 /**
  * Measurement tags for the site, read from lib/site-config.json (analyticsTags).
  *
- * Renders no visible markup: only the vendor <script> elements (plus the
+ * Renders no visible markup: the vendor <script> elements (plus the
  * bootstrap lines a vendor requires before its script runs), and only on a
- * production build (`astro build`, where import.meta.env.PROD is true).
- * Nothing is emitted by `astro dev` or any non-production build.
+ * production build (`astro build`, where import.meta.env.PROD is true),
+ * plus the site_events client helper, emitted whenever the config carries
+ * siteEvents settings so preview and production both report visits.
  *
  * Every address in this file is one of the five vendor addresses; ids, tokens
  * and the Plausible script URL come from the config, so a later id change
@@ -19,6 +20,11 @@ interface AnalyticsTags {
   gtm?: string;
   cloudflare?: string;
   plausible?: { src?: string; domain?: string };
+  siteEvents?: {
+    endpoint?: string;
+    table?: string;
+    idPrefix?: string;
+  };
 }
 
 const tags: AnalyticsTags = (siteConfig as { analyticsTags?: AnalyticsTags }).analyticsTags ?? {};
@@ -46,6 +52,70 @@ const gtmBootstrap = tags.gtm
   : "";
 
 const cloudflareBeacon = tags.cloudflare ? JSON.stringify({ token: tags.cloudflare }) : "";
+
+// One client helper for the site's own events. It reads the site_events
+// settings (endpoint; table/idPrefix belong to the Worker) and POSTs
+// {name, path, props} to the site's Worker. The helper is a no-op and no
+// request is made when the config carries no siteEvents settings.
+const siteEventsBootstrap = tags.siteEvents?.endpoint
+  ? [
+      "(function () {",
+      `  var cfg = ${JSON.stringify(tags.siteEvents)};`,
+      "  if (!cfg || !cfg.endpoint) return;",
+      "  if (typeof window.mcSiteEvent === 'function') return;",
+      "  function track(name, props) {",
+      "    try {",
+      "      if (!name) return;",
+      "      var body = JSON.stringify({",
+      "        name: String(name),",
+      "        path: location.pathname,",
+      "        props: (props && typeof props === 'object') ? props : {}",
+      "      });",
+      "      var request = fetch(cfg.endpoint, {",
+      "        method: 'POST',",
+      "        headers: { 'Content-Type': 'application/json' },",
+      "        body: body,",
+      "        keepalive: true",
+      "      });",
+      "      if (request && typeof request.then === 'function') {",
+      "        request.then(function (response) {",
+      "          try { if (response && response.body) response.body.cancel(); } catch (e) {}",
+      "        }).catch(function () {});",
+      "      }",
+      "    } catch (e) { /* analytics must never break the page */ }",
+      "  }",
+      "  window.mcSiteEvent = track;",
+      "  function pageViewProps() {",
+      "    var props = {};",
+      "    try {",
+      "      var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || null;",
+      "      var referrer = document.referrer || '';",
+      "      var referrerHost = '';",
+      "      try { referrerHost = referrer ? new URL(referrer).hostname : ''; } catch (e) { referrerHost = ''; }",
+      "      var entrance = !referrerHost || referrerHost !== location.hostname;",
+      "      if (nav && nav.type === 'reload') entrance = false;",
+      "      if (entrance) {",
+      "        props.entrance = true;",
+      "        if (referrerHost) props.referrer = referrerHost;",
+      "        try {",
+      "          var utm = new URLSearchParams(location.search).get('utm_source');",
+      "          if (utm) props.utm_source = utm;",
+      "        } catch (e) {}",
+      "      }",
+      "    } catch (e) {}",
+      "    return props;",
+      "  }",
+      "  function sendPageView() {",
+      "    try { track('page_view', pageViewProps()); } catch (e) { track('page_view', {}); }",
+      "  }",
+      "  if (document.readyState === 'loading') {",
+      "    document.addEventListener('DOMContentLoaded', sendPageView, { once: true });",
+      "  } else {",
+      "    sendPageView();",
+      "  }",
+      "})();",
+    ].join("\n")
+  : "";
 ---
 
 {isProduction && tags.ga4 && (
@@ -76,3 +146,7 @@ const cloudflareBeacon = tags.cloudflare ? JSON.stringify({ token: tags.cloudfla
 {isProduction && tags.plausible?.src && (
   <script is:inline defer src={tags.plausible.src} data-domain={tags.plausible.domain ?? ""}></script>
 )}
+
+{siteEventsBootstrap && (
+  <script is:inline set:html={siteEventsBootstrap}></script>
+ )}

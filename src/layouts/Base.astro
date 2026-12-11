@@ -417,17 +417,32 @@ const nav = [
           };
         }
 
-        if (typeof gtag !== 'function') return;
+        // Site events: the same interactions are reported to the site's own
+        // Worker through the single helper installed by SiteAnalytics.astro.
+        // The helper is a no-op when the config carries no siteEvents settings.
+        var siteEvent = function (name, props) {
+          try {
+            if (typeof window.mcSiteEvent === 'function') window.mcSiteEvent(name, props || {});
+          } catch (e) { /* analytics must never break the page */ }
+        };
+        // GA4 stays optional: a build/preview without the tag still reports
+        // site events, and a missing gtag never breaks the interaction.
+        var ga = function () {
+          if (typeof window.gtag !== 'function') return;
+          try { window.gtag.apply(window, arguments); } catch (e) { /* analytics must never break the page */ }
+        };
         var path = location.pathname;
 
         // inquiry_success: the thanks page only renders after Formspree accepted the POST
         if (path.indexOf('/inquiry/thanks/') !== -1) {
-          gtag('event', 'inquiry_success');
+          ga('event', 'inquiry_success');
+          siteEvent('inquiry_success', {});
         }
 
         // chart_view: spec chart pages
         if (path.indexOf('/charts/') !== -1) {
-          gtag('event', 'chart_view', { chart_name: path });
+          ga('event', 'chart_view', { chart_name: path });
+          siteEvent('chart_view', { chart_name: path });
         }
 
         if (path.indexOf('/tools/') !== -1) {
@@ -436,7 +451,8 @@ const nav = [
           var onFirstInteraction = function () {
             if (started) return;
             started = true;
-            gtag('event', 'tool_start', { tool_name: path });
+            ga('event', 'tool_start', { tool_name: path });
+            siteEvent('tool_start', { tool_name: path });
           };
           document.addEventListener('input', onFirstInteraction);
           document.addEventListener('change', onFirstInteraction);
@@ -444,14 +460,21 @@ const nav = [
           // tool_complete: any result/output element changes from placeholder to a value.
           // Shared flag — one completion per pageview even with several result fields.
           var completed = false;
+          var siteCompleted = false;
           var results = document.querySelectorAll('main [id*="result" i], main [id*="output" i], main [id^="out" i]');
           results.forEach(function (el) {
             var mo = new MutationObserver(function () {
-              if (completed) return;
               var t = (el.textContent || '').trim();
-              if (t && t !== '—' && t.indexOf('Fill in the form') !== 0) {
+              if (!t || t === '—' || t.indexOf('Fill in the form') === 0) return;
+              if (!completed) {
                 completed = true;
-                gtag('event', 'tool_complete', { tool_name: path });
+                ga('event', 'tool_complete', { tool_name: path });
+              }
+              // Site event only after the visitor actually started the tool:
+              // a result computed during page load is not an interaction.
+              if (started && !siteCompleted) {
+                siteCompleted = true;
+                siteEvent('tool_complete', { tool_name: path });
               }
             });
             mo.observe(el, { childList: true, characterData: true, subtree: true });
@@ -462,7 +485,8 @@ const nav = [
         var form = document.querySelector('form[name="inquiry"]');
         if (form) {
           form.addEventListener('submit', function () {
-            gtag('event', 'inquiry_submit', { page: path });
+            ga('event', 'inquiry_submit', { page: path });
+            siteEvent('inquiry_submit', { page: path });
           });
         }
 
@@ -472,7 +496,10 @@ const nav = [
           var a = t && t.closest ? t.closest('a[href*="/go/"]') : null;
           if (!a) return;
           var m = (a.getAttribute('href') || '').match(/\/go\/([a-z0-9-]+)/i);
-          if (m) gtag('event', 'factory_click', { factory_key: m[1] });
+          if (m) {
+            ga('event', 'factory_click', { factory_key: m[1] });
+            siteEvent('factory_click', { factory_key: m[1] });
+          }
         });
       })();
     </script>

@@ -62,9 +62,232 @@ async function trackClick(env, key, request) {
   );
 }
 
+/* ------------------------------------------------------------------------- *
+ * Site measurement — POST /api/_site/events
+ *
+ * The site's measurement kit posts {name, path, props, sid} here at the moment
+ * each event happens (never on page load). Every accepted event is one row in
+ * the D1 table shipsite_events (see migrations/0001_shipsite_events.sql):
+ *   id           "evt_" + 16 lowercase hex characters
+ *   name         ^[a-z][a-z0-9_]{1,39}$
+ *   path         the page the event happened on
+ *   props        JSON object of a few short scalars, "{}" when absent
+ *   occurred_at  the Worker's ISO-8601 time
+ *   sid          the visit id, only in the site's "session" measurement mode
+ *
+ * The payment funnel's events (purchase, refund, checkout_started,
+ * checkout_completed) belong to the Worker's own checkout/webhook code, which
+ * writes them with an "evs_" id; a browser cannot report a payment, so those
+ * names are refused here and nothing is stored.
+ *
+ * The database is whichever D1 this Worker already binds (env.DB, or the one
+ * binding that looks like a D1 database) — no second database is created.
+ * ------------------------------------------------------------------------- */
+
+const EVENTS_PATH = /^\/api\/_site\/events\/?$/;
+const EVENT_NAME_RE = /^[a-z][a-z0-9_]{1,39}$/;
+const VISIT_ID_RE = /^[0-9a-f]{16}$/;
+const RESERVED_EVENT_NAMES = new Set([
+  "purchase",
+  "refund",
+  "checkout_started",
+  "checkout_completed",
+]);
+const MAX_EVENT_BODY_BYTES = 8 * 1024;
+const MAX_EVENT_PATH_CHARS = 512;
+const MAX_PROPS_CHARS = 2000;
+const MAX_PROP_KEYS = 20;
+const MAX_PROP_STRING_CHARS = 200;
+const RATE_WINDOW_MS = 60 * 1000;
+const RATE_MAX_EVENTS = 60;
+const RETENTION_DAYS = 90;
+const PRUNE_CHANCE = 0.02;
+
+/** Per-visitor rate limit, in this isolate's memory only: never stored. */
+const rateBuckets = new Map();
+
+function rateLimited(visitor, now) {
+  const bucket = rateBuckets.get(visitor);
+  if (!bucket || now - bucket.start >= RATE_WINDOW_MS) {
+    if (rateBuckets.size >= 5000) {
+      for (const [key, value] of rateBuckets) {
+        if (now - value.start >= RATE_WINDOW_MS) rateBuckets.delete(key);
+      }
+      if (rateBuckets.size >= 5000) rateBuckets.clear();
+    }
+    rateBuckets.set(visitor, { start: now, count: 1 });
+    return false;
+  }
+  bucket.count += 1;
+  return bucket.count > RATE_MAX_EVENTS;
+}
+
+/** QA marks its own visits with x-shipsite-qa-visit; others are the address. */
+function visitorKey(request) {
+  return (
+    request.headers.get("x-shipsite-qa-visit") ||
+    request.headers.get("cf-connecting-ip") ||
+    "anonymous"
+  );
+}
+
+/** The D1 this Worker already binds, whatever its binding is called. */
+function eventsDb(env) {
+  if (!env) return null;
+  if (env.DB && typeof env.DB.prepare === "function") return env.DB;
+  for (const value of Object.values(env)) {
+    if (
+      value &&
+      typeof value.prepare === "function" &&
+      typeof value.batch === "function"
+    ) {
+      return value;
+    }
+  }
+  return null;
+}
+
+function newEventId() {
+  const bytes = new Uint8Array(8);
+  crypto.getRandomValues(bytes);
+  let hex = "";
+  for (const byte of bytes) hex += byte.toString(16).padStart(2, "0");
+  return "evt_" + hex;
+}
+
+/** Keep a few short scalars; drop anything nested, long or oddly named. */
+function sanitizeProps(props) {
+  if (props === undefined || props === null) return "{}";
+  if (typeof props !== "object" || Array.isArray(props)) return null;
+  const clean = {};
+  let kept = 0;
+  for (const [key, value] of Object.entries(props)) {
+    if (kept >= MAX_PROP_KEYS) break;
+    if (!/^[a-z][a-z0-9_]{0,39}$/.test(key)) continue;
+    if (typeof value === "string") {
+      if (value.length > MAX_PROP_STRING_CHARS) continue;
+      clean[key] = value;
+    } else if (typeof value === "number") {
+      if (!Number.isFinite(value)) continue;
+      clean[key] = value;
+    } else if (typeof value === "boolean") {
+      clean[key] = value;
+    } else {
+      continue;
+    }
+    kept += 1;
+  }
+  const json = JSON.stringify(clean);
+  return json.length > MAX_PROPS_CHARS ? "{}" : json;
+}
+
+function eventsResponse(status, reason) {
+  if (status === 204) {
+    return new Response(null, {
+      status,
+      headers: { "Cache-Control": "no-store" },
+    });
+  }
+  return new Response(JSON.stringify({ error: reason }), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+    },
+  });
+}
+
+/** Drop rows older than the retention window; cheap and occasional. */
+async function pruneOldEvents(db) {
+  if (Math.random() > PRUNE_CHANCE) return;
+  const cutoff = new Date(
+    Date.now() - RETENTION_DAYS * 24 * 60 * 60 * 1000
+  ).toISOString();
+  await db
+    .prepare("DELETE FROM shipsite_events WHERE occurred_at < ?")
+    .bind(cutoff)
+    .run();
+}
+
+async function handleSiteEvent(request, env, ctx) {
+  if (request.method !== "POST") {
+    return eventsResponse(405, "method_not_allowed");
+  }
+
+  if (rateLimited(visitorKey(request), Date.now())) {
+    return eventsResponse(429, "rate_limited");
+  }
+
+  const announced = Number(request.headers.get("content-length") || 0);
+  if (Number.isFinite(announced) && announced > MAX_EVENT_BODY_BYTES) {
+    return eventsResponse(413, "body_too_large");
+  }
+
+  let body;
+  try {
+    const raw = await request.text();
+    if (raw.length > MAX_EVENT_BODY_BYTES) {
+      return eventsResponse(413, "body_too_large");
+    }
+    body = JSON.parse(raw);
+  } catch {
+    return eventsResponse(400, "invalid_json");
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return eventsResponse(400, "invalid_body");
+  }
+
+  const name = typeof body.name === "string" ? body.name.trim() : "";
+  if (!EVENT_NAME_RE.test(name)) return eventsResponse(400, "invalid_name");
+  if (RESERVED_EVENT_NAMES.has(name)) {
+    return eventsResponse(400, "reserved_name");
+  }
+
+  const path = typeof body.path === "string" ? body.path.trim() : "";
+  if (!path || path.length > MAX_EVENT_PATH_CHARS || !path.startsWith("/")) {
+    return eventsResponse(400, "invalid_path");
+  }
+
+  const props = sanitizeProps(body.props);
+  if (props === null) return eventsResponse(400, "invalid_props");
+
+  const sid =
+    typeof body.sid === "string" && VISIT_ID_RE.test(body.sid) ? body.sid : "";
+
+  const db = eventsDb(env);
+  if (!db) {
+    console.error("shipsite_events: no D1 binding on this Worker");
+    return eventsResponse(503, "storage_unavailable");
+  }
+
+  try {
+    await db
+      .prepare(
+        "INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)"
+      )
+      .bind(newEventId(), name, path, props, new Date().toISOString(), sid)
+      .run();
+  } catch (error) {
+    // Log for the owner, never hand the database message to the page.
+    console.error("shipsite_events insert failed:", error && error.message);
+    return eventsResponse(503, "storage_unavailable");
+  }
+
+  if (ctx && typeof ctx.waitUntil === "function") {
+    ctx.waitUntil(pruneOldEvents(db).catch(() => {}));
+  }
+
+  return eventsResponse(204);
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+
+    // Site measurement endpoint: POST /api/_site/events -> shipsite_events
+    if (EVENTS_PATH.test(url.pathname)) {
+      return handleSiteEvent(request, env, ctx);
+    }
 
     // Support both /go/<key> and /go/?to=<key>
     let key = url.searchParams.get("to");

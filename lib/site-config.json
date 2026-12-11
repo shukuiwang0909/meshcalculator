@@ -1,1 +1,14 @@
-{"analyticsTags":{"cloudflare":"a49ab489910f410f917ac47fff5a8388","plausible":{"src":"https://plausible.shipsolo.io/js/script.js","domain":"meshcalculator.com"}}}
+{
+  "analyticsTags": {
+    "cloudflare": "a49ab489910f410f917ac47fff5a8388",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "meshcalculator.com"
+    },
+    "siteEvents": {
+      "endpoint": "/api/_site/events",
+      "table": "shipsite_events",
+      "idPrefix": "evt_"
+    }
+  }
+}
