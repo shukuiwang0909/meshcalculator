@@ -75,7 +75,7 @@ const faqs = [
   ["Do you handle transactions?", "No. We only connect buyers and factories. Negotiation, contracts, payment and quality control are between you and the factory."],
 ];
 ---
-<Base title="MeshCalculator — Free Wire Mesh Tools & Anping Factory Sourcing" description="Calculate wire mesh weight and specs in seconds. Source direct from real factories in Anping, China's wire mesh capital." lang="en">
+<Base title="Mesh Calculator — Wire Mesh Weight, Micron & Size Tools" description="Free mesh calculator for woven and welded wire mesh: weight per m², mesh size to micron, open area and FOB price. No signup." lang="en">
 
   <!-- Hero -->
   <section class="relative overflow-hidden">
@@ -119,6 +119,92 @@ const faqs = [
       </div>
     </div>
   </section>
+
+  <!-- Home calculator -->
+  <section class="relative py-20 bg-theme-secondary" aria-labelledby="home-calculator-title">
+    <div class="max-w-4xl mx-auto px-4">
+      <div class="text-center">
+        <span class="accent-text font-mono text-xs uppercase tracking-widest">Quick Calculator</span>
+        <h2 id="home-calculator-title" class="text-3xl font-semibold text-theme-primary mt-3">Woven Mesh Weight Calculator</h2>
+        <p class="mt-3 text-theme-secondary max-w-2xl mx-auto">Estimate plain-weave wire mesh weight from mesh count, wire diameter and material density. No signup.</p>
+      </div>
+      <form id="home-mesh-weight-form" class="mt-8 bg-theme-card border border-theme rounded-xl p-6 grid md:grid-cols-2 gap-6" novalidate>
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-semibold mb-1 text-theme-primary" for="home-mesh-material">Material</label>
+            <select id="home-mesh-material" class="w-full border border-theme rounded-lg px-3 py-2 bg-theme-card text-theme-primary">
+              <option value="7.9" selected>Stainless steel 304/316 (7.9 g/cm³)</option>
+              <option value="7.85">Carbon steel (7.85 g/cm³)</option>
+              <option value="8.8">Brass (8.8 g/cm³)</option>
+              <option value="8.9">Copper (8.9 g/cm³)</option>
+              <option value="2.7">Aluminum (2.7 g/cm³)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold mb-1 text-theme-primary" for="home-mesh-count">Mesh count (per inch)</label>
+            <input id="home-mesh-count" type="number" min="1" step="1" value="100" required class="w-full border border-theme rounded-lg px-3 py-2 bg-theme-card text-theme-primary" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold mb-1 text-theme-primary" for="home-wire-diameter">Wire diameter (mm)</label>
+            <input id="home-wire-diameter" type="number" min="0.01" step="0.001" value="0.10" required class="w-full border border-theme rounded-lg px-3 py-2 bg-theme-card text-theme-primary" />
+          </div>
+          <button type="submit" class="accent-bg hover:opacity-90 font-semibold px-5 py-2.5 rounded-lg transition-opacity on-accent">Calculate Weight</button>
+        </div>
+        <div class="bg-theme-tertiary rounded-lg p-6 flex flex-col justify-center border border-theme" aria-live="polite">
+          <p class="text-sm font-semibold text-theme-muted uppercase tracking-wide">Theoretical weight</p>
+          <p id="home-mesh-result" class="text-4xl font-bold mt-2 text-theme-primary">—</p>
+          <div class="mt-4 text-sm text-theme-secondary space-y-1">
+            <p>Opening size: <span id="home-mesh-opening" class="font-semibold text-theme-primary">—</span></p>
+            <p>Open area: <span id="home-mesh-open-area" class="font-semibold text-theme-primary">—</span></p>
+          </div>
+          <p id="home-mesh-error" class="mt-3 text-sm accent-text"></p>
+        </div>
+      </form>
+      <p class="mt-4 text-xs text-theme-muted text-center">Plain weave: kg/m² = 0.0618 × ρ × mesh × d². Theoretical estimate; confirm actual weight with your factory.</p>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var form = document.getElementById('home-mesh-weight-form');
+      if (!form) return;
+      var material = document.getElementById('home-mesh-material');
+      var mesh = document.getElementById('home-mesh-count');
+      var diameter = document.getElementById('home-wire-diameter');
+      var result = document.getElementById('home-mesh-result');
+      var opening = document.getElementById('home-mesh-opening');
+      var openArea = document.getElementById('home-mesh-open-area');
+      var error = document.getElementById('home-mesh-error');
+
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        var rho = parseFloat(material.value);
+        var n = parseFloat(mesh.value);
+        var d = parseFloat(diameter.value);
+        var valid = Number.isFinite(rho) && rho > 0 && Number.isFinite(n) && n > 0 && Number.isFinite(d) && d > 0;
+        var kg = valid ? 0.0618 * rho * n * d * d : NaN;
+
+        if (!Number.isFinite(kg) || kg <= 0) {
+          result.textContent = '—';
+          opening.textContent = '—';
+          openArea.textContent = '—';
+          error.textContent = 'Enter positive numbers for mesh count and wire diameter.';
+          return;
+        }
+
+        error.textContent = '';
+        result.textContent = kg.toFixed(3) + ' kg/m²';
+        var openingMm = 25.4 / n - d;
+        opening.textContent = openingMm > 0 ? openingMm.toFixed(3) + ' mm' : 'n/a (d too large)';
+        var oa = Math.max(0, Math.pow(1 - (n * d) / 25.4, 2) * 100);
+        openArea.textContent = oa.toFixed(1) + ' %';
+
+        if (typeof window.mcTrackToolUsed === 'function') {
+          window.mcTrackToolUsed('home-mesh-weight', '/');
+        }
+      });
+    })();
+  </script>
 
   <!-- Tools -->
   <section class="relative py-20">
