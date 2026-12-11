@@ -218,6 +218,14 @@ const nav = [
       gtag('js', new Date());
       gtag('config', 'G-RSYRN427KH');
     </script>
+    <!-- Reusable calculator funnel events, gated by the existing GA4 tag's availability -->
+    <script is:inline>
+      window.mcTrackToolEvent = function (name, params) {
+        if (name !== 'tool_used' && name !== 'tool_result') return;
+        if (typeof window.gtag !== 'function') return;
+        window.gtag('event', name, params || {});
+      };
+    </script>
   </head>
   <body class="min-h-screen flex flex-col relative">
     <div class="tech-grid"></div>
