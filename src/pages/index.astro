@@ -75,7 +75,7 @@ const faqs = [
   ["Do you handle transactions?", "No. We only connect buyers and factories. Negotiation, contracts, payment and quality control are between you and the factory."],
 ];
 ---
-<Base title="MeshCalculator — Free Wire Mesh Tools & Anping Factory Sourcing" description="Calculate wire mesh weight and specs in seconds. Source direct from real factories in Anping, China's wire mesh capital." lang="en">
+<Base title="Mesh Calculator — Wire Mesh Weight, Micron & Size Tools" description="Free mesh calculator for woven and welded wire mesh: weight per m², mesh size to micron, open area and FOB price. No signup." lang="en">
 
   <!-- Hero -->
   <section class="relative overflow-hidden">
@@ -329,4 +329,45 @@ const faqs = [
       <span class="text-theme-muted ml-2 hidden sm:inline">Free bar grating weight &amp; load capacity calculators, direct factory directory.</span>
     </div>
   </section>
+
+  <!-- Home calculator funnel: valid runs and the results they render -->
+  <script is:inline>
+    (function () {
+      var track = window.mcTrackToolEvent;
+      if (typeof track !== 'function') return;
+
+      var identity = { tool: 'home-calculator', page_path: '/' };
+      var forms = document.querySelectorAll('main form');
+      var results = document.querySelectorAll('main [id*="result" i], main [id*="output" i], main [id^="out" i]');
+      var awaitingResult = false;
+      var resultCheckPending = false;
+
+      forms.forEach(function (form) {
+        form.addEventListener('submit', function () {
+          if (!form.checkValidity()) return;
+          track('tool_used', identity);
+          awaitingResult = true;
+        });
+      });
+
+      results.forEach(function (el) {
+        var observer = new MutationObserver(function () {
+          if (!awaitingResult || resultCheckPending) return;
+          resultCheckPending = true;
+          Promise.resolve().then(function () {
+            resultCheckPending = false;
+            if (!awaitingResult) return;
+            var hasResult = Array.prototype.some.call(results, function (result) {
+              var text = (result.textContent || '').trim();
+              return text && text !== '—' && text.indexOf('Fill in the form') !== 0;
+            });
+            if (!hasResult) return;
+            awaitingResult = false;
+            track('tool_result', identity);
+          });
+        });
+        observer.observe(el, { childList: true, characterData: true, subtree: true });
+      });
+    })();
+  </script>
 </Base>
