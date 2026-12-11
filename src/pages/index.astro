@@ -4,6 +4,9 @@ import FaqJsonLd from "../components/FaqJsonLd.astro";
 import en from "../i18n/en.json";
 
 const t = en;
+const wc = t.weightCalculator;
+const ex = t.workedExample;
+const ns = t.nextSteps;
 
 const tools = [
   {
@@ -68,6 +71,8 @@ const applications = [
 ];
 
 const faqs = [
+  ["How do I read mesh count?", "Mesh count is the number of openings per linear inch — not wires per centimetre. 100 mesh means 100 openings per inch, so one opening plus one wire spans 25.4 ÷ 100 = 0.254 mm. Read it together with the wire diameter: opening size = 25.4 ÷ mesh − wire diameter (mm). 100 mesh with 0.10 mm wire therefore has 0.154 mm (154 µm) openings. Higher mesh count means finer openings and, at the same wire diameter, a heavier cloth — the mesh calculator above applies it directly as openings per inch."],
+  ["Wire diameter in mm vs SWG — which should I send?", "Send millimetres. Anping factories weave and quote in mm, while SWG (Standard Wire Gauge) and BWG are gauge numbers: SWG 40 is 0.122 mm, SWG 42 is 0.102 mm, and the same gauge number means a different diameter in SWG, BWG and US gauge systems. Enter the mm value in the mesh weight calculator above; if you only have a gauge number, convert it with the wire gauge chart first and then send both — for example 0.10 mm (approx. SWG 42)."],
   ["Are the calculators free?", "Yes, all tools are free with no signup. Calculations are theoretical estimates for plain weave / standard welded mesh — always confirm with your factory."],
   ["What is the typical MOQ from Anping factories?", "Usually 1 roll or one panel batch for stock specs; custom specs typically start around 100–500 m² depending on the factory."],
   ["Do factories ship overseas?", "Yes. Anping factories routinely export by sea (FCL/LCL) and have experience with documentation for most markets."],
@@ -75,25 +80,27 @@ const faqs = [
   ["Do you handle transactions?", "No. We only connect buyers and factories. Negotiation, contracts, payment and quality control are between you and the factory."],
 ];
 ---
-<Base title="MeshCalculator — Free Wire Mesh Tools & Anping Factory Sourcing" description="Calculate wire mesh weight and specs in seconds. Source direct from real factories in Anping, China's wire mesh capital." lang="en">
+<Base title="Mesh Calculator — Wire Mesh Weight, Micron & Size Tools" description="Free mesh calculator for woven and welded wire mesh: weight per m², mesh size to micron, open area and FOB price. No signup." lang="en">
 
   <!-- Hero -->
   <section class="relative overflow-hidden">
     <div class="absolute inset-0 bg-gradient-to-b from-theme-tertiary via-theme-primary to-theme-primary"></div>
     <div class="absolute inset-0 opacity-30" style="background-image: linear-gradient(rgba(245,158,11,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(245,158,11,0.03) 1px, transparent 1px); background-size: 40px 40px;"></div>
-    <div class="relative max-w-6xl mx-auto px-4 py-20 md:py-32 text-center">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-theme accent-border accent-text text-xs font-mono uppercase tracking-wider mb-6">
+    <div class="relative max-w-6xl mx-auto px-4 py-10 md:py-16">
+      <div class="grid gap-8 lg:grid-cols-2 lg:items-center">
+      <div class="text-center lg:text-left">
+      <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-theme accent-border accent-text text-sm font-semibold font-mono uppercase tracking-wider mb-5">
         <span class="w-1.5 h-1.5 rounded-full accent-bg animate-pulse"></span>
         {t.hero.badge}
       </div>
-      <h1 class="text-4xl md:text-6xl font-semibold tracking-tight text-theme-primary leading-[1.1]">
+      <h1 class="text-3xl md:text-5xl font-semibold tracking-tight text-theme-primary leading-[1.15]">
         {t.hero.title1}<br />
         <span class="accent-text">{t.hero.title2}</span> {t.hero.title3}
       </h1>
-      <p class="mt-6 text-lg text-theme-secondary max-w-2xl mx-auto leading-relaxed">
+      <p class="mt-5 text-base md:text-lg text-theme-secondary max-w-xl mx-auto lg:mx-0 leading-relaxed">
         {t.hero.subtitle}
       </p>
-      <div class="mt-10 flex flex-wrap justify-center gap-4">
+      <div class="mt-7 flex flex-wrap justify-center gap-3 lg:justify-start">
         <a href="/tools/woven-wire-mesh-weight-calculator/" class="inline-flex items-center gap-2 accent-bg hover:opacity-90 font-semibold px-7 py-3.5 rounded-lg transition-all hover:shadow-[0_0_30px_rgba(245,158,11,0.3)] on-accent">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
           {t.hero.tryCalculator}
@@ -103,19 +110,223 @@ const faqs = [
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
         </a>
       </div>
-      <div class="mt-16 flex flex-wrap justify-center gap-8 md:gap-16">
-        <div class="text-center">
-          <p class="text-3xl font-bold text-theme-primary">10</p>
-          <p class="text-sm text-theme-muted mt-1">{t.hero.stats.tools}</p>
+      <div class="mt-7 grid grid-cols-3 gap-4 border-t border-theme pt-5">
+        <div class="text-center lg:text-left">
+          <p class="text-2xl md:text-3xl font-bold text-theme-primary">10</p>
+          <p class="text-sm font-medium text-theme-secondary mt-1">{t.hero.stats.tools}</p>
         </div>
-        <div class="text-center">
-          <p class="text-3xl font-bold text-theme-primary">20,000+</p>
-          <p class="text-sm text-theme-muted mt-1">{t.hero.stats.factories}</p>
+        <div class="text-center lg:text-left">
+          <p class="text-2xl md:text-3xl font-bold text-theme-primary">20,000+</p>
+          <p class="text-sm font-medium text-theme-secondary mt-1">{t.hero.stats.factories}</p>
         </div>
-        <div class="text-center">
-          <p class="text-3xl font-bold text-theme-primary">100%</p>
-          <p class="text-sm text-theme-muted mt-1">{t.hero.stats.free}</p>
+        <div class="text-center lg:text-left">
+          <p class="text-2xl md:text-3xl font-bold text-theme-primary">100%</p>
+          <p class="text-sm font-medium text-theme-secondary mt-1">{t.hero.stats.free}</p>
         </div>
+      </div>
+      </div>
+      <div id="mesh-calculator" class="scroll-mt-24">
+        <div class="bg-theme-card border border-theme rounded-2xl p-5 md:p-6 shadow-xl">
+          <div class="flex items-start justify-between gap-3">
+            <h2 class="text-lg md:text-xl font-semibold text-theme-primary">{wc.title}</h2>
+            <span class="text-xs font-mono uppercase tracking-widest accent-text whitespace-nowrap pt-1">{wc.badge}</span>
+          </div>
+          <p class="mt-2 text-sm text-theme-secondary leading-relaxed">{wc.desc}</p>
+          <form id="home-mesh-weight-form" class="mt-4 grid grid-cols-2 gap-3" novalidate>
+            <div class="col-span-2">
+              <label class="block text-sm font-semibold mb-1 text-theme-primary" for="home-mesh-material">{wc.material}</label>
+              <select id="home-mesh-material" class="w-full border border-theme rounded-lg px-3 py-2 bg-theme-card text-theme-primary">
+                <option value="7.9" selected>Stainless steel 304/316 (7.9 g/cm³)</option>
+                <option value="7.85">Carbon steel (7.85 g/cm³)</option>
+                <option value="8.8">Brass (8.8 g/cm³)</option>
+                <option value="8.9">Copper (8.9 g/cm³)</option>
+                <option value="2.7">Aluminum (2.7 g/cm³)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold mb-1 text-theme-primary" for="home-mesh-count">{wc.meshCount}</label>
+              <input id="home-mesh-count" type="number" min="1" step="1" value="100" required class="w-full border border-theme rounded-lg px-3 py-2 bg-theme-card text-theme-primary" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold mb-1 text-theme-primary" for="home-wire-diameter">{wc.wireDiameter}</label>
+              <input id="home-wire-diameter" type="number" min="0.01" step="0.001" value="0.10" required class="w-full border border-theme rounded-lg px-3 py-2 bg-theme-card text-theme-primary" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold mb-1 text-theme-primary" for="home-roll-width">{wc.width}</label>
+              <input id="home-roll-width" type="number" min="0.1" step="0.05" value="1" required class="w-full border border-theme rounded-lg px-3 py-2 bg-theme-card text-theme-primary" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold mb-1 text-theme-primary" for="home-roll-length">{wc.rollLength}</label>
+              <input id="home-roll-length" type="number" min="1" step="1" value="30" required class="w-full border border-theme rounded-lg px-3 py-2 bg-theme-card text-theme-primary" />
+            </div>
+            <div class="col-span-2">
+              <button type="submit" class="w-full accent-bg hover:opacity-90 font-semibold px-5 py-2.5 rounded-lg transition-opacity on-accent">{wc.compute}</button>
+            </div>
+          </form>
+          <div class="mt-4 bg-theme-tertiary border border-theme rounded-xl p-4" aria-live="polite">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <p class="text-xs font-semibold text-theme-secondary uppercase tracking-wide">{wc.weightPerArea}</p>
+                <p id="home-mesh-result" class="text-2xl font-bold mt-1 text-theme-primary">—</p>
+              </div>
+              <div>
+                <p class="text-xs font-semibold text-theme-secondary uppercase tracking-wide">{wc.weightPerRoll}</p>
+                <p id="home-mesh-roll" class="text-2xl font-bold mt-1 text-theme-primary">—</p>
+              </div>
+            </div>
+            <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-1 text-sm text-theme-secondary">
+              <p>Opening: <span id="home-mesh-opening" class="font-semibold text-theme-primary">—</span></p>
+              <p>Open area: <span id="home-mesh-open-area" class="font-semibold text-theme-primary">—</span></p>
+            </div>
+            <p id="home-mesh-error" class="mt-2 text-sm accent-text"></p>
+          </div>
+          <p class="mt-3 text-xs text-theme-secondary leading-relaxed">{wc.note}</p>
+        </div>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var form = document.getElementById('home-mesh-weight-form');
+      if (!form) return;
+      var material = document.getElementById('home-mesh-material');
+      var mesh = document.getElementById('home-mesh-count');
+      var diameter = document.getElementById('home-wire-diameter');
+      var width = document.getElementById('home-roll-width');
+      var length = document.getElementById('home-roll-length');
+      var result = document.getElementById('home-mesh-result');
+      var roll = document.getElementById('home-mesh-roll');
+      var opening = document.getElementById('home-mesh-opening');
+      var openArea = document.getElementById('home-mesh-open-area');
+      var error = document.getElementById('home-mesh-error');
+
+      function calc() {
+        var rho = parseFloat(material.value);
+        var n = parseFloat(mesh.value);
+        var d = parseFloat(diameter.value);
+        var w = parseFloat(width.value);
+        var l = parseFloat(length.value);
+        var valid = Number.isFinite(rho) && rho > 0 && Number.isFinite(n) && n > 0 && Number.isFinite(d) && d > 0 && Number.isFinite(w) && w > 0 && Number.isFinite(l) && l > 0;
+
+        if (!valid) {
+          result.textContent = '—';
+          roll.textContent = '—';
+          opening.textContent = '—';
+          openArea.textContent = '—';
+          error.textContent = 'Enter positive numbers for mesh count, wire diameter, roll width and roll length.';
+          return;
+        }
+
+        // Plain-weave woven mesh, same arithmetic as the full tool page:
+        // kg/m2 = 0.0618 x density (g/cm3) x mesh (per inch) x d (mm)^2
+        var kg = 0.0618 * rho * n * d * d;
+        var rollKg = kg * w * l;
+
+        error.textContent = '';
+        result.textContent = kg.toFixed(3) + ' kg/m²';
+        roll.textContent = rollKg.toFixed(2) + ' kg';
+        var openingMm = 25.4 / n - d;
+        opening.textContent = openingMm > 0 ? openingMm.toFixed(3) + ' mm (' + Math.round(openingMm * 1000) + ' µm)' : 'n/a (wire too large)';
+        var oa = Math.max(0, Math.pow(1 - (n * d) / 25.4, 2) * 100);
+        openArea.textContent = oa.toFixed(1) + ' %';
+      }
+
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        calc();
+        if (typeof window.mcTrackToolUsed === 'function') {
+          window.mcTrackToolUsed('home-mesh-weight', '/');
+        }
+      });
+
+      [material, mesh, diameter, width, length].forEach(function (el) {
+        el.addEventListener('input', calc);
+        el.addEventListener('change', calc);
+      });
+
+      calc();
+    })();
+  </script>
+
+  <!-- Worked example -->
+  <section class="relative py-16 bg-theme-secondary">
+    <div class="max-w-4xl mx-auto px-4">
+      <span class="accent-text font-mono text-xs uppercase tracking-widest">{ex.badge}</span>
+      <h2 class="text-3xl font-semibold text-theme-primary mt-2">{ex.title}</h2>
+      <p class="mt-3 text-theme-secondary leading-relaxed">{ex.desc}</p>
+      <div class="mt-6 grid gap-4 md:grid-cols-5">
+        <div class="md:col-span-3 bg-theme-card border border-theme rounded-xl p-5">
+          <p class="text-sm font-semibold text-theme-secondary uppercase tracking-wide">The arithmetic</p>
+          <p class="mt-3 font-mono text-sm text-theme-primary bg-theme-tertiary border border-theme rounded-lg px-3 py-2">{ex.formula}</p>
+          <ol class="mt-4 space-y-3 text-sm text-theme-secondary leading-relaxed">
+            {ex.steps.map((step, i) => (
+              <li class="flex gap-3">
+                <span class="font-mono text-xs accent-text mt-0.5">{String(i + 1).padStart(2, "0")}</span>
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div class="md:col-span-2 bg-theme-card border border-theme rounded-xl p-5 flex flex-col justify-center">
+          <p class="text-sm font-semibold text-theme-secondary uppercase tracking-wide">{ex.resultLabel}</p>
+          <p class="mt-2 text-2xl font-bold text-theme-primary leading-tight">{ex.resultValue}</p>
+          <a href="#mesh-calculator" class="mt-4 inline-flex items-center gap-1 text-sm accent-text font-semibold hover:opacity-80 transition-opacity">
+            Try your own numbers in the mesh calculator
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 11l7-7 7 7M12 4v16"/></svg>
+          </a>
+        </div>
+      </div>
+      <p class="mt-4 text-sm text-theme-secondary leading-relaxed">{ex.note}</p>
+    </div>
+  </section>
+
+  <!-- Next steps after calculating -->
+  <section class="relative py-16">
+    <div class="max-w-5xl mx-auto px-4">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="h-px flex-1 bg-gradient-to-r from-transparent via-theme-muted to-transparent"></div>
+        <span class="accent-text font-mono text-xs uppercase tracking-widest">{ns.badge}</span>
+        <div class="h-px flex-1 bg-gradient-to-r from-transparent via-theme-muted to-transparent"></div>
+      </div>
+      <h2 class="text-3xl font-semibold text-theme-primary text-center">{ns.title}</h2>
+      <p class="mt-3 text-theme-secondary text-center max-w-2xl mx-auto leading-relaxed">{ns.desc}</p>
+      <div class="mt-8 grid md:grid-cols-3 gap-4">
+        {ns.items.map((item) => (
+          <a href={item.href} class="card card-accent group">
+            <h3 class="font-semibold text-lg text-theme-primary mb-2 group-hover:text-theme-secondary transition-colors">{item.title}</h3>
+            <p class="text-sm text-theme-secondary leading-relaxed">{item.desc}</p>
+            <div class="mt-4 flex items-center gap-1 text-sm accent-text opacity-80 group-hover:opacity-100 transition-opacity">
+              Open
+              <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Three steps: calculate spec -> choose factory -> send an inquiry -->
+  <section class="relative py-16 bg-theme-secondary">
+    <div class="max-w-6xl mx-auto px-4">
+      <div class="flex items-center gap-3 mb-10">
+        <div class="h-px flex-1 bg-gradient-to-r from-transparent via-theme-muted to-transparent"></div>
+        <span class="accent-text font-mono text-xs uppercase tracking-widest">{t.process.badge}</span>
+        <div class="h-px flex-1 bg-gradient-to-r from-transparent via-theme-muted to-transparent"></div>
+      </div>
+      <h2 class="text-3xl font-semibold text-theme-primary text-center mb-4">{t.process.title}</h2>
+      <p class="text-theme-secondary text-center max-w-2xl mx-auto mb-10 leading-relaxed">Calculate the spec above, choose a factory, then send one inquiry with the exact numbers you just worked out.</p>
+      <div class="grid md:grid-cols-3 gap-6">
+        {t.process.steps.map((step) => (
+          <div class="relative">
+            <div class="card h-full">
+              <span class="text-5xl font-bold text-theme-muted font-mono opacity-30">{step.num}</span>
+              <h3 class="font-semibold text-lg text-theme-primary mt-4 mb-2">{step.title}</h3>
+              <p class="text-sm text-theme-secondary leading-relaxed">{step.desc}</p>
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   </section>
@@ -145,29 +356,6 @@ const faqs = [
               <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </div>
           </a>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- How it works -->
-  <section class="relative py-20 bg-theme-secondary">
-    <div class="max-w-6xl mx-auto px-4">
-      <div class="flex items-center gap-3 mb-10">
-        <div class="h-px flex-1 bg-gradient-to-r from-transparent via-theme-muted to-transparent"></div>
-        <span class="accent-text font-mono text-xs uppercase tracking-widest">{t.process.badge}</span>
-        <div class="h-px flex-1 bg-gradient-to-r from-transparent via-theme-muted to-transparent"></div>
-      </div>
-      <h2 class="text-3xl font-semibold text-theme-primary text-center mb-12">{t.process.title}</h2>
-      <div class="grid md:grid-cols-3 gap-6">
-        {t.process.steps.map((step) => (
-          <div class="relative">
-            <div class="card h-full">
-              <span class="text-5xl font-bold text-theme-muted font-mono opacity-30">{step.num}</span>
-              <h3 class="font-semibold text-lg text-theme-primary mt-4 mb-2">{step.title}</h3>
-              <p class="text-sm text-theme-secondary leading-relaxed">{step.desc}</p>
-            </div>
-          </div>
         ))}
       </div>
     </div>
@@ -306,21 +494,32 @@ const faqs = [
     </div>
   </section>
 
-  <!-- CTA -->
+  <!-- Closing: back to the calculator -->
   <section class="relative py-20">
     <div class="max-w-4xl mx-auto px-4">
-      <div class="card card-accent relative overflow-hidden text-center py-16">
+      <div class="card card-accent relative overflow-hidden text-center py-14">
         <div class="absolute inset-0 bg-gradient-to-br from-theme-tertiary via-transparent to-transparent"></div>
         <div class="relative">
           <h2 class="text-3xl font-semibold text-theme-primary mb-4">{t.cta.title}</h2>
           <p class="text-theme-secondary max-w-xl mx-auto mb-8">{t.cta.desc}</p>
-          <a href="/inquiry/" class="inline-flex items-center gap-2 accent-bg hover:opacity-90 font-semibold px-8 py-4 rounded-lg transition-all hover:shadow-[0_0_40px_rgba(245,158,11,0.3)] on-accent">
-            {t.cta.button}
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
-          </a>
+          <div class="flex flex-wrap justify-center gap-3">
+            <a href="#mesh-calculator" class="inline-flex items-center gap-2 accent-bg hover:opacity-90 font-semibold px-7 py-3.5 rounded-lg transition-all hover:shadow-[0_0_40px_rgba(245,158,11,0.3)] on-accent">
+              Run the mesh calculator again
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 11l7-7 7 7M12 4v16"/></svg>
+            </a>
+            <a href="/inquiry/" class="inline-flex items-center gap-2 border border-theme hover:border-theme-muted text-theme-primary font-semibold px-7 py-3.5 rounded-lg transition-all">
+              {t.cta.button}
+            </a>
+          </div>
+          <p class="mt-7 text-sm text-theme-secondary">
+            Need twill weave, lb/ft² or a custom density?
+            <a href="/tools/woven-wire-mesh-weight-calculator/" class="accent-text font-semibold hover:opacity-80 transition-opacity">Open the full mesh weight calculator →</a>
+          </p>
         </div>
       </div>
     </div>
+  </section>
+
   <!-- Sister site crosslink -->
   <section class="py-5 border-t border-theme bg-theme-secondary">
     <div class="max-w-4xl mx-auto px-4 text-center text-sm text-theme-secondary">

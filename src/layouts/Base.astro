@@ -218,6 +218,9 @@ const nav = [
       window.gtag = function(){dataLayer.push(arguments);};
       gtag('js', new Date());
       gtag('config', 'G-RSYRN427KH');
+      // Signals that the GA4 tags above are live — mirrors the same condition
+      // the existing events rely on, so a build/preview without tags is a no-op.
+      window.__mcGaReady = typeof window.gtag === 'function';
     </script>
     <!-- Analytics tags (Plausible, Cloudflare, ...) read from lib/site-config.json; production builds only -->
     <SiteAnalytics />
@@ -397,6 +400,23 @@ const nav = [
     <!-- GA4 conversion events (PRD §10): tool_start / tool_complete / chart_view / factory_click / inquiry_submit / inquiry_success -->
     <script is:inline>
       (function () {
+        // Delegatable "tool_used" helper (PRD §10 funnel — "used the tool").
+        // Idempotent: re-running this block never redefines the handler.
+        // Dedupe of repeated calls belongs to the caller; this layer only
+        // guards gtag availability and never throws.
+        if (typeof window.mcTrackToolUsed !== 'function') {
+          window.mcTrackToolUsed = function (toolId, pagePath) {
+            try {
+              if (!window.__mcGaReady || typeof window.gtag !== 'function') return;
+              window.gtag('event', 'tool_used', {
+                tool_id: String(toolId || ''),
+                page_path: String(pagePath || location.pathname),
+                page_location: location.href
+              });
+            } catch (e) { /* analytics must never break the page */ }
+          };
+        }
+
         if (typeof gtag !== 'function') return;
         var path = location.pathname;
 
