@@ -2,6 +2,7 @@
 import "../styles/global.css";
 import en from "../i18n/en.json";
 import zh from "../i18n/zh.json";
+import SiteAnalytics from "../components/SiteAnalytics.astro";
 
 interface Props {
   title: string;
@@ -221,6 +222,8 @@ const nav = [
       // the existing events rely on, so a build/preview without tags is a no-op.
       window.__mcGaReady = typeof window.gtag === 'function';
     </script>
+    <!-- Analytics tags (Plausible, Cloudflare, ...) read from lib/site-config.json; production builds only -->
+    <SiteAnalytics />
   </head>
   <body class="min-h-screen flex flex-col relative">
     <div class="tech-grid"></div>
