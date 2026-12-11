@@ -1,0 +1,282 @@
+---
+import Base from "../../layouts/Base.astro";
+import FaqJsonLd from "../../components/FaqJsonLd.astro";
+
+// Mesh counts and typical wire diameters taken from
+// src/pages/charts/mesh-size-chart.astro so openings agree across the site.
+// Openings are computed here (opening mm = 25.4 / mesh − wire diameter),
+// never hand-typed, matching /tools/mesh-count-conversion/ as well.
+const specs: { mesh: number; wire: number }[] = [
+  { mesh: 2, wire: 1.8 },
+  { mesh: 4, wire: 1.2 },
+  { mesh: 8, wire: 0.7 },
+  { mesh: 12, wire: 0.5 },
+  { mesh: 20, wire: 0.4 },
+  { mesh: 40, wire: 0.25 },
+  { mesh: 60, wire: 0.19 },
+  { mesh: 80, wire: 0.14 },
+  { mesh: 100, wire: 0.1 },
+  { mesh: 150, wire: 0.07 },
+  { mesh: 200, wire: 0.05 },
+  { mesh: 325, wire: 0.035 },
+  { mesh: 400, wire: 0.03 },
+  { mesh: 500, wire: 0.025 },
+];
+
+const rows = specs.map(({ mesh, wire }) => {
+  const micron = Math.round((25.4 / mesh - wire) * 1000);
+  const mm = micron / 1000;
+  return {
+    mesh,
+    wire,
+    micron,
+    mm: mm.toFixed(3),
+    inch: (mm / 25.4).toFixed(4),
+  };
+});
+
+const faqs = [
+  {
+    question: "How do I convert mesh to micron?",
+    answer:
+      "Mesh count is the number of openings per linear inch. Opening (mm) = 25.4 / mesh count − wire diameter (mm); multiply by 1,000 for microns. For example, 100 mesh with 0.10 mm wire gives 0.154 mm, i.e. 154 µm.",
+  },
+  {
+    question: "Is this micron conversion table exact?",
+    answer:
+      "It is a practical reference: the openings are calculated with the typical wire diameter for each mesh count. The real opening depends on the actual wire diameter — thicker wire means a smaller opening at the same mesh count. Enter your own wire diameter in the converter for an exact figure, and check ASTM E11 nominal values for test sieves.",
+  },
+  {
+    question: "Can I read mesh mm instead of microns?",
+    answer:
+      "Yes. The millimetre column is the micron opening divided by 1,000, and the inch column is the millimetre value divided by 25.4. The converter above switches between mesh to micron, mm and inch for any mesh count without reloading the page.",
+  },
+];
+---
+<Base title="Micron Conversion Table — Mesh to Micron, mm & Inch | MeshCalculator" description="Micron conversion table for wire mesh: mesh count to micron, millimetre and inch, calculated from mesh count and wire diameter. Convert mesh to micron, mesh mm or inch on the page — free, no signup.">
+  <section class="max-w-4xl mx-auto px-4 py-12">
+    <h1 class="text-3xl font-bold text-theme-primary">Micron Conversion Table: Mesh to Micron, mm &amp; Inch</h1>
+    <p class="mt-2 text-theme-secondary">
+      This micron conversion table lists mesh count against opening size in microns, millimetres and inches. Every value is
+      computed from the mesh count and a typical wire diameter — opening (mm) = 25.4 / mesh − wire diameter (mm) — so the
+      numbers agree with the rest of MeshCalculator. Use the converter below for a mesh to micron, mesh mm or inch result
+      on the spot.
+    </p>
+
+    <h2 class="mt-10 text-xl font-bold text-theme-primary">Convert mesh count ↔ micron, mm and inch</h2>
+    <div class="mt-4 grid gap-6 md:grid-cols-2">
+      <div class="bg-theme-card border border-theme rounded-xl p-6">
+        <p class="text-sm font-semibold text-theme-muted uppercase tracking-wide">Mesh count → opening</p>
+        <div class="mt-4 space-y-4">
+          <div>
+            <label class="block text-sm font-semibold mb-1 text-theme-primary" for="meshCount">Mesh count (openings per inch)</label>
+            <input id="meshCount" type="number" min="1" step="1" value="100" class="w-full border border-theme rounded-lg px-3 py-2 bg-theme-card text-theme-primary" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold mb-1 text-theme-primary" for="wireDia">Wire diameter (mm)</label>
+            <input id="wireDia" type="number" min="0" step="0.001" value="0.10" class="w-full border border-theme rounded-lg px-3 py-2 bg-theme-card text-theme-primary" />
+            <p class="text-xs text-theme-muted mt-1">Use 0 for the nominal opening with no wire deduction.</p>
+          </div>
+        </div>
+        <div class="bg-theme-tertiary rounded-lg p-6 mt-4 border border-theme">
+          <p class="text-lg text-theme-secondary">Opening: <span id="outMicron" class="font-bold text-theme-primary">—</span></p>
+          <p class="mt-2 text-lg text-theme-secondary">= <span id="outMm" class="font-bold text-theme-primary">—</span></p>
+          <p class="mt-2 text-lg text-theme-secondary">= <span id="outInch" class="font-bold text-theme-primary">—</span></p>
+        </div>
+      </div>
+
+      <div class="bg-theme-card border border-theme rounded-xl p-6">
+        <p class="text-sm font-semibold text-theme-muted uppercase tracking-wide">Micron → mesh count</p>
+        <div class="mt-4">
+          <label class="block text-sm font-semibold mb-1 text-theme-primary" for="micronInput">Opening (µm / micron)</label>
+          <input id="micronInput" type="number" min="1" step="1" value="154" class="w-full border border-theme rounded-lg px-3 py-2 bg-theme-card text-theme-primary" />
+          <p class="text-xs text-theme-muted mt-1">Uses the same wire diameter as the left panel.</p>
+        </div>
+        <div class="bg-theme-tertiary rounded-lg p-6 mt-4 border border-theme">
+          <p class="text-lg text-theme-secondary">Mesh count: <span id="outMesh" class="font-bold text-theme-primary">—</span></p>
+          <p class="mt-2 text-sm text-theme-secondary">Opening: <span id="outMeshMm">—</span> = <span id="outMeshInch">—</span></p>
+        </div>
+      </div>
+    </div>
+    <p class="text-xs text-theme-muted mt-3">
+      Need ASTM E11 nominal sieve values, a shareable link or the full sieve series? Use the
+      <a href="/tools/mesh-count-conversion/" class="accent-text font-semibold">mesh count conversion tool</a>.
+    </p>
+
+    <h2 class="mt-10 text-xl font-bold text-theme-primary">Mesh to micron, mm and inch table</h2>
+    <div class="overflow-x-auto mt-4">
+      <table class="w-full text-sm border-collapse">
+        <thead>
+          <tr>
+            <th class="text-left px-3 py-2 border border-theme bg-theme-tertiary text-theme-primary font-semibold">Mesh count</th>
+            <th class="text-left px-3 py-2 border border-theme bg-theme-tertiary text-theme-primary font-semibold">Typical wire dia (mm)</th>
+            <th class="text-left px-3 py-2 border border-theme bg-theme-tertiary text-theme-primary font-semibold">Opening (µm / micron)</th>
+            <th class="text-left px-3 py-2 border border-theme bg-theme-tertiary text-theme-primary font-semibold">Opening (mm)</th>
+            <th class="text-left px-3 py-2 border border-theme bg-theme-tertiary text-theme-primary font-semibold">Opening (inch)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr class="border-b border-theme">
+              <td class="px-3 py-2 border border-theme text-theme-primary font-semibold">{r.mesh}</td>
+              <td class="px-3 py-2 border border-theme text-theme-secondary">{r.wire.toFixed(3)}</td>
+              <td class="px-3 py-2 border border-theme text-theme-secondary">{r.micron.toLocaleString("en-US")}</td>
+              <td class="px-3 py-2 border border-theme text-theme-secondary">{r.mm}</td>
+              <td class="px-3 py-2 border border-theme text-theme-secondary">{r.inch}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="text-sm text-theme-muted mt-3">
+      Wire diameters are the typical values used in the
+      <a href="/charts/mesh-size-chart/" class="accent-text font-semibold">wire mesh size chart</a>. A thicker or thinner wire
+      changes the opening at the same mesh count — enter your own wire diameter in the converter above. For test sieves, the
+      ASTM E11 nominal opening may differ slightly from the calculated value.
+    </p>
+
+    <h2 class="mt-10 text-xl font-bold text-theme-primary">How to read mesh to micron and mesh mm values</h2>
+    <p class="mt-2 text-theme-secondary">
+      Mesh count is the number of openings per linear inch, not the wire diameter. To get an opening size:
+    </p>
+    <p class="mt-3 bg-theme-tertiary border border-theme rounded-lg px-4 py-3 font-mono text-sm text-theme-primary">
+      opening (mm) = 25.4 / mesh count − wire diameter (mm)
+      <br />
+      opening (µm) = opening (mm) × 1,000 &nbsp;·&nbsp; opening (inch) = opening (mm) / 25.4
+    </p>
+    <p class="mt-3 text-theme-secondary">
+      For example, 100 mesh with 0.10 mm wire: 25.4 / 100 − 0.10 = 0.154 mm, i.e. 154 µm or 0.0061 inch. If you searched for
+      mesh mm, read the millimetre column directly — it is the same opening as the micron column divided by 1,000.
+    </p>
+
+    <h2 class="mt-10 text-xl font-bold text-theme-primary">FAQ</h2>
+    <div class="mt-4 space-y-4">
+      {faqs.map((f) => (
+        <div class="bg-theme-card border border-theme rounded-xl p-6">
+          <h3 class="font-semibold text-theme-primary">{f.question}</h3>
+          <p class="mt-2 text-sm text-theme-secondary">{f.answer}</p>
+        </div>
+      ))}
+    </div>
+    <FaqJsonLd items={faqs} />
+
+    <h2 class="mt-10 text-xl font-bold text-theme-primary">Related tools and charts</h2>
+    <div class="mt-4 grid gap-4 md:grid-cols-3">
+      <a href="/" class="block p-4 border border-theme rounded hover:border-theme-muted transition">
+        <h3 class="font-semibold text-theme-primary mb-1">Mesh Calculator Home</h3>
+        <p class="text-sm text-theme-secondary">Wire mesh weight calculator and every tool on the site.</p>
+      </a>
+      <a href="/tools/mesh-count-conversion/" class="block p-4 border border-theme rounded hover:border-theme-muted transition">
+        <h3 class="font-semibold text-theme-primary mb-1">Mesh Count Conversion</h3>
+        <p class="text-sm text-theme-secondary">Interactive converter with the ASTM E11 sieve table.</p>
+      </a>
+      <a href="/charts/mesh-size-chart/" class="block p-4 border border-theme rounded hover:border-theme-muted transition">
+        <h3 class="font-semibold text-theme-primary mb-1">Wire Mesh Size Chart</h3>
+        <p class="text-sm text-theme-secondary">Mesh, wire diameter, opening and weight per spec.</p>
+      </a>
+      <a href="/tools/wire-gauge-conversion/" class="block p-4 border border-theme rounded hover:border-theme-muted transition">
+        <h3 class="font-semibold text-theme-primary mb-1">Wire Gauge Conversion</h3>
+        <p class="text-sm text-theme-secondary">SWG and AWG to mm, for the wire diameter field.</p>
+      </a>
+      <a href="/tools/woven-wire-mesh-weight-calculator/" class="block p-4 border border-theme rounded hover:border-theme-muted transition">
+        <h3 class="font-semibold text-theme-primary mb-1">Woven Mesh Weight Calculator</h3>
+        <p class="text-sm text-theme-secondary">Turn any spec into kg/m² for freight and quotes.</p>
+      </a>
+      <a href="/spec-tables/" class="block p-4 border border-theme rounded hover:border-theme-muted transition">
+        <h3 class="font-semibold text-theme-primary mb-1">All Spec Tables</h3>
+        <p class="text-sm text-theme-secondary">Central hub for every table and calculator.</p>
+      </a>
+    </div>
+
+    <div class="mt-10 bg-theme-tertiary border border-theme rounded-xl p-6">
+      <p class="font-semibold text-theme-primary">Done converting?</p>
+      <p class="mt-1 text-sm text-theme-secondary">
+        <a href="/tools/mesh-count-conversion/" class="accent-text font-semibold">Convert another mesh count with the full tool →</a>
+        or return to the <a href="/" class="accent-text font-semibold">mesh calculator home page</a>.
+      </p>
+    </div>
+  </section>
+
+  <script>
+    const meshEl = document.getElementById("meshCount") as HTMLInputElement;
+    const diaEl = document.getElementById("wireDia") as HTMLInputElement;
+    const micronEl = document.getElementById("micronInput") as HTMLInputElement;
+    const outMicron = document.getElementById("outMicron")!;
+    const outMm = document.getElementById("outMm")!;
+    const outInch = document.getElementById("outInch")!;
+    const outMesh = document.getElementById("outMesh")!;
+    const outMeshMm = document.getElementById("outMeshMm")!;
+    const outMeshInch = document.getElementById("outMeshInch")!;
+
+    function wireMm(): number {
+      const d = parseFloat(diaEl.value);
+      return isNaN(d) || d < 0 ? 0 : d;
+    }
+
+    function openingMm(): number | null {
+      const n = parseFloat(meshEl.value);
+      if (!n || n <= 0) return null;
+      const mm = 25.4 / n - wireMm();
+      return mm > 0 ? mm : null;
+    }
+
+    function renderFromMesh() {
+      const mm = openingMm();
+      if (mm === null) {
+        outMicron.textContent = "—";
+        outMm.textContent = "—";
+        outInch.textContent = "—";
+        return;
+      }
+      outMicron.textContent = Math.round(mm * 1000).toLocaleString("en-US") + " µm";
+      outMm.textContent = mm.toFixed(4) + " mm";
+      outInch.textContent = (mm / 25.4).toFixed(5) + " inch";
+    }
+
+    function renderFromMicron() {
+      const um = parseFloat(micronEl.value);
+      if (!um || um <= 0) {
+        outMesh.textContent = "—";
+        outMeshMm.textContent = "—";
+        outMeshInch.textContent = "—";
+        return;
+      }
+      const mesh = 25.4 / (um / 1000 + wireMm());
+      outMesh.textContent = mesh >= 10 ? mesh.toFixed(1) + " mesh" : mesh.toFixed(2) + " mesh";
+      outMeshMm.textContent = (um / 1000).toFixed(4) + " mm";
+      outMeshInch.textContent = (um / 25400).toFixed(5) + " inch";
+    }
+
+    function syncFromMesh() {
+      renderFromMesh();
+      const mm = openingMm();
+      if (mm !== null) micronEl.value = String(Math.round(mm * 1000));
+      renderFromMicron();
+    }
+
+    function syncFromMicron() {
+      renderFromMicron();
+      const um = parseFloat(micronEl.value);
+      if (um > 0) {
+        const mesh = 25.4 / (um / 1000 + wireMm());
+        meshEl.value = mesh >= 10 ? mesh.toFixed(1) : mesh.toFixed(2);
+        renderFromMesh();
+      }
+    }
+
+    meshEl.addEventListener("input", syncFromMesh);
+    diaEl.addEventListener("input", syncFromMesh);
+    micronEl.addEventListener("input", syncFromMicron);
+
+    // Optional deep link: /tools/micron-conversion-table/?mesh=100&dia=0.10
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("mesh")) meshEl.value = params.get("mesh")!;
+    if (params.get("dia")) diaEl.value = params.get("dia")!;
+    if (params.get("micron")) {
+      micronEl.value = params.get("micron")!;
+      syncFromMicron();
+    } else {
+      syncFromMesh();
+    }
+  </script>
+</Base>
