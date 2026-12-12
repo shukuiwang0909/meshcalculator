@@ -400,6 +400,25 @@ const nav = [
     <!-- GA4 conversion events (PRD §10): tool_start / tool_complete / chart_view / factory_click / inquiry_submit / inquiry_success -->
     <script is:inline>
       (function () {
+        // Reusable tool funnel helper for page scripts. It follows the same
+        // GA4 readiness guard as the existing tags and never blocks a tool.
+        if (typeof window.mcTrackToolEvent !== 'function') {
+          window.mcTrackToolEvent = function (name, params) {
+            try {
+              if (name !== 'tool_used' && name !== 'tool_result') return;
+              if (!window.__mcGaReady || typeof window.gtag !== 'function') return;
+              var eventParams = {};
+              if (params && typeof params === 'object') {
+                Object.keys(params).forEach(function (key) {
+                  eventParams[key] = params[key];
+                });
+              }
+              if (!eventParams.page_path) eventParams.page_path = location.pathname;
+              window.gtag('event', name, eventParams);
+            } catch (e) { /* analytics must never break the page */ }
+          };
+        }
+
         // Delegatable "tool_used" helper (PRD §10 funnel — "used the tool").
         // Idempotent: re-running this block never redefines the handler.
         // Dedupe of repeated calls belongs to the caller; this layer only
