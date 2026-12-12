@@ -216,7 +216,7 @@ const faqs = [
           opening.textContent = '—';
           openArea.textContent = '—';
           error.textContent = 'Enter positive numbers for mesh count, wire diameter, roll width and roll length.';
-          return;
+          return false;
         }
 
         // Plain-weave woven mesh, same arithmetic as the full tool page:
@@ -231,14 +231,15 @@ const faqs = [
         opening.textContent = openingMm > 0 ? openingMm.toFixed(3) + ' mm (' + Math.round(openingMm * 1000) + ' µm)' : 'n/a (wire too large)';
         var oa = Math.max(0, Math.pow(1 - (n * d) / 25.4, 2) * 100);
         openArea.textContent = oa.toFixed(1) + ' %';
+        return true;
       }
 
       form.addEventListener('submit', function (event) {
         event.preventDefault();
-        calc();
-        if (typeof window.mcTrackToolUsed === 'function') {
-          window.mcTrackToolUsed('home-mesh-weight', '/');
-        }
+        var calculated = calc();
+        if (!calculated || typeof window.mcTrackToolEvent !== 'function') return;
+        window.mcTrackToolEvent('tool_used', { tool: 'home-mesh-weight', page_path: '/' });
+        window.mcTrackToolEvent('tool_result', { tool: 'home-mesh-weight', page_path: '/' });
       });
 
       [material, mesh, diameter, width, length].forEach(function (el) {
