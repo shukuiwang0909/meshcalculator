@@ -54,23 +54,28 @@ const gtmBootstrap = tags.gtm
 const cloudflareBeacon = tags.cloudflare ? JSON.stringify({ token: tags.cloudflare }) : "";
 
 // One client helper for the site's own events. It reads the site_events
-// settings (endpoint; table/idPrefix belong to the Worker) and POSTs
-// {name, path, props} to the site's Worker. The helper is a no-op and no
-// request is made when the config carries no siteEvents settings.
+// settings (endpoint; table/idPrefix belong to the Worker) from
+// lib/site-config.json and POSTs {name, path, props} to the site's Worker.
+// window.siteEvents.track is the single emission point for both page_view and
+// the layout's key events; the helper is a no-op, making no request, when the
+// config carries no siteEvents settings.
 const siteEventsBootstrap = tags.siteEvents?.endpoint
   ? [
       "(function () {",
       `  var cfg = ${JSON.stringify(tags.siteEvents)};`,
       "  if (!cfg || !cfg.endpoint) return;",
-      "  if (typeof window.mcSiteEvent === 'function') return;",
-      "  function track(name, props) {",
+      "  if (window.siteEvents && typeof window.siteEvents.track === 'function') return;",
+      "",
+      "  // One delivery path for every event: sendBeacon when the browser has it,",
+      "  // a keepalive fetch otherwise. Never throws, never blocks rendering.",
+      "  function deliver(body) {",
       "    try {",
-      "      if (!name) return;",
-      "      var body = JSON.stringify({",
-      "        name: String(name),",
-      "        path: location.pathname,",
-      "        props: (props && typeof props === 'object') ? props : {}",
-      "      });",
+      "      if (navigator && typeof navigator.sendBeacon === 'function') {",
+      "        var blob = new Blob([body], { type: 'application/json' });",
+      "        if (navigator.sendBeacon(cfg.endpoint, blob)) return;",
+      "      }",
+      "    } catch (e) { /* fall through to fetch */ }",
+      "    try {",
       "      var request = fetch(cfg.endpoint, {",
       "        method: 'POST',",
       "        headers: { 'Content-Type': 'application/json' },",
@@ -84,7 +89,24 @@ const siteEventsBootstrap = tags.siteEvents?.endpoint
       "      }",
       "    } catch (e) { /* analytics must never break the page */ }",
       "  }",
-      "  window.mcSiteEvent = track;",
+      "",
+      "  // The site's one event helper: one call, one request, never a throw.",
+      "  function track(name, props) {",
+      "    try {",
+      "      if (!name) return;",
+      "      var body = JSON.stringify({",
+      "        name: String(name),",
+      "        path: location.pathname,",
+      "        props: (props && typeof props === 'object' && !Array.isArray(props)) ? props : {}",
+      "      });",
+      "      deliver(body);",
+      "    } catch (e) { /* analytics must never break the page */ }",
+      "  }",
+      "",
+      "  window.siteEvents = { track: track };",
+      "  // Legacy name kept so the layout's key-event wiring reaches the same",
+      "  // single helper, and so a re-run of this block stays a no-op.",
+      "  if (typeof window.mcSiteEvent !== 'function') window.mcSiteEvent = track;",
       "  function pageViewProps() {",
       "    var props = {};",
       "    try {",
@@ -105,8 +127,13 @@ const siteEventsBootstrap = tags.siteEvents?.endpoint
       "    } catch (e) {}",
       "    return props;",
       "  }",
+      "  var sentPageView = false;",
       "  function sendPageView() {",
-      "    try { track('page_view', pageViewProps()); } catch (e) { track('page_view', {}); }",
+      "    if (sentPageView) return;",
+      "    sentPageView = true;",
+      "    var props = {};",
+      "    try { props = pageViewProps(); } catch (e) { props = {}; }",
+      "    track('page_view', props);",
       "  }",
       "  if (document.readyState === 'loading') {",
       "    document.addEventListener('DOMContentLoaded', sendPageView, { once: true });",
