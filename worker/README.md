@@ -25,6 +25,8 @@
 3. 绑定正式路由（二选一）：
    - **子域名**：`wrangler.toml` 加 `routes = [{ pattern = "go.meshcalculator.com/*", zone_name = "meshcalculator.com" }]`，并在 DNS 加 `go` CNAME 记录；
    - **同域路径**：路由 `meshcalculator.com/go/*` 指向本 Worker（Dashboard → Workers → Add route）。
+   - 站点统计走同域：再加一条 `meshcalculator.com/api/_site/*` 路由指向同一个 Worker，
+     否则 `POST /api/_site/events` 到不了本 Worker（首页的 `page_view` 也就写不进库）。
 4. （可选）GA4 服务端 `factory_click` 事件：GA4 后台创建 Measurement Protocol API Secret，然后：
    ```bash
    wrangler secret put GA4_MEASUREMENT_ID   # G-RSYRN427KH
@@ -54,8 +56,10 @@ Worker 会自动附加 UTM 参数（`utm_source=meshcalculator.com&utm_medium=fa
 站点的测量组件在事件发生的那一刻 POST 到这里，一行一条写进 D1 表
 `shipsite_events`（schema 见仓库根的 `migrations/0001_shipsite_events.sql`）。
 
-- 路由：`POST /api/_site/events`，body 为 `{name, path, props, sid}`。成功回 `204`；
-  body 不合法回 `400`；从不回 `404`。
+- 路由：`POST /api/_site/events`，body 为 `{name, path, props, sid}`。成功回 `200`
+  JSON：`{"ok":true,"id":"evt_…"}`（id 即落库那一行的 id）；body 不合法回 `400`，
+  超过 8KB 回 `413`，请求过密回 `429`，D1 写入失败回 `503`，错误体都是 `{"error":"…"}`；
+  从不回 `404`。
 - `purchase` / `refund` / `checkout_started` / `checkout_completed` 只由 Worker
   自己的支付代码写（id 前缀 `evs_`）；浏览器发来这四个名字一律 `400`，不落库。
 - 数据库：用本 Worker 已经绑定的那个 D1（`env.DB`，或唯一的 D1 类型绑定，代码按

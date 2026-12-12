@@ -181,13 +181,18 @@ function sanitizeProps(props) {
   return json.length > MAX_PROPS_CHARS ? "{}" : json;
 }
 
+/** 200 with the stored row's id; a success is always this small JSON object. */
+function eventStored(id) {
+  return new Response(JSON.stringify({ ok: true, id }), {
+    status: 200,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+    },
+  });
+}
+
 function eventsResponse(status, reason) {
-  if (status === 204) {
-    return new Response(null, {
-      status,
-      headers: { "Cache-Control": "no-store" },
-    });
-  }
   return new Response(JSON.stringify({ error: reason }), {
     status,
     headers: {
@@ -195,6 +200,33 @@ function eventsResponse(status, reason) {
       "Cache-Control": "no-store",
     },
   });
+}
+
+/*
+ * The migration under migrations/ (0001_shipsite_events.sql) is what creates
+ * the table, for preview and production alike. This is only a safety net for a
+ * database whose migration has not been applied yet: after an insert fails the
+ * next attempt creates the table (and, for a table made before it, the sid
+ * column) once per isolate and retries the row. With the migration in place it
+ * never runs.
+ */
+const CREATE_TABLE_SQL =
+  "CREATE TABLE IF NOT EXISTS shipsite_events (id TEXT PRIMARY KEY, name TEXT NOT NULL, path TEXT NOT NULL, props TEXT NOT NULL DEFAULT '{}', occurred_at TEXT NOT NULL, sid TEXT NOT NULL DEFAULT '')";
+const CREATE_INDEX_SQL =
+  "CREATE INDEX IF NOT EXISTS idx_shipsite_events_occurred_at ON shipsite_events (occurred_at)";
+
+let tableChecked = false;
+
+async function ensureEventsTable(db) {
+  if (tableChecked) return;
+  tableChecked = true;
+  await db.prepare(CREATE_TABLE_SQL).run();
+  await db.prepare(CREATE_INDEX_SQL).run();
+  try {
+    await db.prepare("ALTER TABLE shipsite_events ADD COLUMN sid TEXT").run();
+  } catch {
+    // The column is already there (the migration added it).
+  }
 }
 
 /** Drop rows older than the retention window; cheap and occasional. */
@@ -260,24 +292,39 @@ async function handleSiteEvent(request, env, ctx) {
     return eventsResponse(503, "storage_unavailable");
   }
 
-  try {
-    await db
+  const id = newEventId();
+  const insertRow = () =>
+    db
       .prepare(
         "INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)"
       )
-      .bind(newEventId(), name, path, props, new Date().toISOString(), sid)
+      .bind(id, name, path, props, new Date().toISOString(), sid)
       .run();
+
+  try {
+    await insertRow();
   } catch (error) {
     // Log for the owner, never hand the database message to the page.
     console.error("shipsite_events insert failed:", error && error.message);
-    return eventsResponse(503, "storage_unavailable");
+    // The table comes from migrations/; create it once if nobody applied that
+    // migration yet, then try the very same row again.
+    try {
+      await ensureEventsTable(db);
+      await insertRow();
+    } catch (retryError) {
+      console.error(
+        "shipsite_events insert failed after creating the table:",
+        retryError && retryError.message
+      );
+      return eventsResponse(503, "storage_unavailable");
+    }
   }
 
   if (ctx && typeof ctx.waitUntil === "function") {
     ctx.waitUntil(pruneOldEvents(db).catch(() => {}));
   }
 
-  return eventsResponse(204);
+  return eventStored(id);
 }
 
 export default {
