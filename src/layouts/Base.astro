@@ -436,14 +436,11 @@ const nav = [
           };
         }
 
-        // Site events: the same interactions are reported to the site's own
-        // Worker through the single helper installed by SiteAnalytics.astro.
-        // The helper is a no-op when the config carries no siteEvents settings.
-        var siteEvent = function (name, props) {
-          try {
-            if (typeof window.mcSiteEvent === 'function') window.mcSiteEvent(name, props || {});
-          } catch (e) { /* analytics must never break the page */ }
-        };
+        // Site events: every key interaction is reported to the site's own
+        // Worker through the one helper installed by SiteAnalytics.astro
+        // (window.siteEvents.track). Each call below fires exactly once, at the
+        // moment the interaction happens - never on page load, never replayed -
+        // and a build without siteEvents settings stays a silent no-op.
         // GA4 stays optional: a build/preview without the tag still reports
         // site events, and a missing gtag never breaks the interaction.
         var ga = function () {
@@ -455,13 +452,13 @@ const nav = [
         // inquiry_success: the thanks page only renders after Formspree accepted the POST
         if (path.indexOf('/inquiry/thanks/') !== -1) {
           ga('event', 'inquiry_success');
-          siteEvent('inquiry_success', {});
+          if (window.siteEvents && typeof window.siteEvents.track === 'function') window.siteEvents.track('inquiry_success', {});
         }
 
         // chart_view: spec chart pages
         if (path.indexOf('/charts/') !== -1) {
           ga('event', 'chart_view', { chart_name: path });
-          siteEvent('chart_view', { chart_name: path });
+          if (window.siteEvents && typeof window.siteEvents.track === 'function') window.siteEvents.track('chart_view', { chart_name: path });
         }
 
         if (path.indexOf('/tools/') !== -1) {
@@ -471,7 +468,7 @@ const nav = [
             if (started) return;
             started = true;
             ga('event', 'tool_start', { tool_name: path });
-            siteEvent('tool_start', { tool_name: path });
+            if (window.siteEvents && typeof window.siteEvents.track === 'function') window.siteEvents.track('tool_start', { tool_name: path });
           };
           document.addEventListener('input', onFirstInteraction);
           document.addEventListener('change', onFirstInteraction);
@@ -493,7 +490,7 @@ const nav = [
               // a result computed during page load is not an interaction.
               if (started && !siteCompleted) {
                 siteCompleted = true;
-                siteEvent('tool_complete', { tool_name: path });
+                if (window.siteEvents && typeof window.siteEvents.track === 'function') window.siteEvents.track('tool_complete', { tool_name: path });
               }
             });
             mo.observe(el, { childList: true, characterData: true, subtree: true });
@@ -505,7 +502,7 @@ const nav = [
         if (form) {
           form.addEventListener('submit', function () {
             ga('event', 'inquiry_submit', { page: path });
-            siteEvent('inquiry_submit', { page: path });
+            if (window.siteEvents && typeof window.siteEvents.track === 'function') window.siteEvents.track('inquiry_submit', { page: path });
           });
         }
 
@@ -517,7 +514,7 @@ const nav = [
           var m = (a.getAttribute('href') || '').match(/\/go\/([a-z0-9-]+)/i);
           if (m) {
             ga('event', 'factory_click', { factory_key: m[1] });
-            siteEvent('factory_click', { factory_key: m[1] });
+            if (window.siteEvents && typeof window.siteEvents.track === 'function') window.siteEvents.track('factory_click', { factory_key: m[1] });
           }
         });
       })();
