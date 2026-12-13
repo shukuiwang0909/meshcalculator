@@ -53,19 +53,25 @@ html[lang="zh"] span, html[lang="zh"] li, html[lang="zh"] strong {
   font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 
-/* CSS Variables for theming */
+/* CSS Variables for theming.
+   Every text token is a solid, opaque colour; the comment gives the measured
+   WCAG ratio against the surface it is painted on in that scheme. Text tokens
+   must never be dimmed with opacity utilities - that multiplies the ratio back
+   down below AA. --accent-ink is the text-safe amber; --accent stays the brand
+   fill for .accent-bg buttons so their look does not change. */
 :root {
   --bg-primary: #f8fafc;
   --bg-secondary: #ffffff;
   --bg-tertiary: #f1f5f9;
   --bg-card: #ffffff;
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #94a3b8;
+  --text-primary: #0f172a; /* 16.3:1 on #f1f5f9 */
+  --text-secondary: #475569; /* 6.9:1 on #f1f5f9 */
+  --text-muted: #5b6577; /* 5.4:1 on #f1f5f9 (was #94a3b8 = 2.5:1) */
   --border-color: #e2e8f0;
   --accent: #f59e0b;
   --accent-hover: #d97706;
   --accent-light: rgba(245, 158, 11, 0.1);
+  --accent-ink: #a84e08; /* 5.1:1 on #f1f5f9, 5.6:1 on #ffffff */
 }
 
 .dark {
@@ -73,13 +79,14 @@ html[lang="zh"] span, html[lang="zh"] li, html[lang="zh"] strong {
   --bg-secondary: #0c0f14;
   --bg-tertiary: #11151c;
   --bg-card: #171c26;
-  --text-primary: #f2f5f9;
-  --text-secondary: #c3cbd8;
-  --text-muted: #6b7686;
+  --text-primary: #f2f5f9; /* 15.6:1 on #171c26 */
+  --text-secondary: #c3cbd8; /* 10.4:1 on #171c26 */
+  --text-muted: #94a0b3; /* 6.4:1 on #171c26 (was #6b7686 = 3.7:1, 1.4:1 at 30% opacity) */
   --border-color: #232a38;
   --accent: #fbbf24;
   --accent-hover: #f59e0b;
   --accent-light: rgba(251, 191, 36, 0.1);
+  --accent-ink: #fbbf24; /* 10.2:1 on #171c26 */
 }
 
 html {
@@ -202,7 +209,9 @@ body::before {
 .text-theme-secondary { color: var(--text-secondary); }
 .text-theme-muted { color: var(--text-muted); }
 .border-theme { border-color: var(--border-color); }
-.accent-text { color: var(--accent); }
+/* Accent text uses the dedicated ink token so the amber can be darkened for
+   AA on light surfaces without touching the --accent brand fill/buttons */
+.accent-text { color: var(--accent-ink); }
 .accent-bg { background-color: var(--accent); }
 .accent-border { border-color: var(--accent); }
 /* Dark foreground for text sitting on accent-bg (unlayered rule beats Tailwind utilities) */

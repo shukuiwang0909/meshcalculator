@@ -298,7 +298,7 @@ const faqs = [
           <a href={item.href} class="card card-accent group">
             <h3 class="font-semibold text-lg text-theme-primary mb-2 group-hover:text-theme-secondary transition-colors">{item.title}</h3>
             <p class="text-sm text-theme-secondary leading-relaxed">{item.desc}</p>
-            <div class="mt-4 flex items-center gap-1 text-sm accent-text opacity-80 group-hover:opacity-100 transition-opacity">
+            <div class="mt-4 flex items-center gap-1 text-sm accent-text group-hover:opacity-100 transition-opacity">
               Open
               <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </div>
@@ -321,8 +321,8 @@ const faqs = [
       <div class="grid md:grid-cols-3 gap-6">
         {t.process.steps.map((step) => (
           <div class="relative">
-            <div class="card h-full">
-              <span class="text-5xl font-bold text-theme-muted font-mono opacity-30">{step.num}</span>
+            <div class="card h-full text-theme-primary">
+              <span class="text-5xl font-bold font-mono">{step.num}</span>
               <h3 class="font-semibold text-lg text-theme-primary mt-4 mb-2">{step.title}</h3>
               <p class="text-sm text-theme-secondary leading-relaxed">{step.desc}</p>
             </div>
@@ -348,11 +348,11 @@ const faqs = [
               <div class="w-12 h-12 rounded-lg accent-bg accent-border border flex items-center justify-center" style="background: var(--accent-light); border-color: var(--accent);">
                 <svg class="w-6 h-6 accent-text" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d={tool.icon}/></svg>
               </div>
-              <span class="text-xs font-mono accent-text uppercase tracking-wider opacity-70">{tool.tag}</span>
+              <span class="text-xs font-mono accent-text uppercase tracking-wider">{tool.tag}</span>
             </div>
             <h3 class="font-semibold text-lg text-theme-primary mb-2 group-hover:text-theme-secondary transition-colors">{tool.title}</h3>
             <p class="text-sm text-theme-secondary leading-relaxed">{tool.desc}</p>
-            <div class="mt-4 flex items-center gap-1 text-sm accent-text opacity-80 group-hover:opacity-100 transition-opacity">
+            <div class="mt-4 flex items-center gap-1 text-sm accent-text group-hover:opacity-100 transition-opacity">
               {t.tools.items[0].open}
               <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </div>
