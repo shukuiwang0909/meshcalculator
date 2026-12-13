@@ -1,0 +1,462 @@
+---
+/*
+ * Growth word map — added 2026-12-13
+ * Route: /tools/wire-mesh-weight-calculator/
+ * Main keyword: wire mesh weight calculator — <title>, single <h1>, H2 "Wire Mesh Weight Calculator FAQ"
+ * Variant keywords and headings:
+ * - mesh weight calculator — opening paragraph and FAQ question
+ * - steel mesh weight calculator — H2 "Steel Mesh Weight Calculator: Carbon, Galvanized & Stainless"
+ * - welded wire mesh unit weight — H3 "Welded wire mesh unit weight"
+ * - wire mesh weight per square meter — H2 "Wire Mesh Weight Formula"
+ */
+import Base from "../../layouts/Base.astro";
+import FaqJsonLd from "../../components/FaqJsonLd.astro";
+
+const origin = "https://meshcalculator.com";
+
+const extraJsonLd = [
+  {
+    "@type": "SoftwareApplication",
+    name: "Wire Mesh Weight Calculator",
+    url: `${origin}/tools/wire-mesh-weight-calculator/`,
+    applicationCategory: "UtilityApplication",
+    operatingSystem: "Web",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    description: "Free wire mesh weight calculator for welded and woven mesh: weight per m², per sheet or roll and per order from wire diameter, opening or mesh count and material.",
+  },
+];
+
+const faqItems = [
+  {
+    question: "How does this wire mesh weight calculator work?",
+    answer: "Choose welded or woven mesh, enter the wire diameter and either the opening size in mm (welded) or the mesh count per inch (woven), pick the material, then set the sheet or roll size and the order quantity. The calculator returns kg/m², the weight per sheet or roll, and the total order weight in kg, using the same formulas as the dedicated welded and woven calculators.",
+  },
+  {
+    question: "What is the difference between welded and woven mesh weight?",
+    answer: "Welded mesh is specified by opening size, so kg/m² = 1.571 × ρ × d² ÷ (o + d). Woven mesh is specified by mesh count, so kg/m² = 0.0618 × ρ × mesh × d² for plain weave. Both are the same wire length × cross-section × density calculation, written in the units each mesh type is sold in.",
+  },
+  {
+    question: "How do I convert mesh count to opening size in mm?",
+    answer: "Opening (mm) = 25.4 ÷ mesh count − wire diameter (mm). For example, 100 mesh with 0.10 mm wire gives 0.254 − 0.10 = 0.154 mm (154 µm). The mesh count conversion tool converts between mesh count, micron, millimetre and inch.",
+  },
+  {
+    question: "Does galvanized or stainless steel change the weight?",
+    answer: "The base metal weight follows density: carbon and galvanized steel wire are 7.85 g/cm³, 304 stainless about 7.93 g/cm³ and 316L about 7.98 g/cm³, so stainless mesh is only slightly heavier at the same dimensions. Hot-dip galvanizing adds roughly 3–5% coating weight on top of the steel core, which this calculator does not include.",
+  },
+  {
+    question: "How accurate is the calculated wire mesh weight?",
+    answer: "Results are theoretical weights, typically within ±5% of the actual sheet or roll. Crimp, weaving tension, wire diameter tolerance and edge finish account for the difference. Add about 5% for freight planning and confirm the final weight with your supplier.",
+  },
+];
+
+const commonSpecs = [
+  { type: "Welded", spec: "12.7 mm (½″)", dia: "1.5", material: "Galvanized", kg: "1.95" },
+  { type: "Welded", spec: "25.4 mm (1″)", dia: "2.0", material: "Galvanized", kg: "1.80" },
+  { type: "Welded", spec: "50.8 mm (2″)", dia: "2.5", material: "Galvanized", kg: "1.45" },
+  { type: "Welded", spec: "76.2 mm (3″)", dia: "3.0", material: "Carbon steel", kg: "1.40" },
+  { type: "Woven", spec: "20 mesh", dia: "0.40", material: "Carbon steel", kg: "1.55" },
+  { type: "Woven", spec: "40 mesh", dia: "0.25", material: "304 stainless", kg: "1.23" },
+  { type: "Woven", spec: "80 mesh", dia: "0.12", material: "304 stainless", kg: "0.56" },
+  { type: "Woven", spec: "200 mesh", dia: "0.05", material: "316L stainless", kg: "0.25" },
+];
+---
+<Base title="Wire Mesh Weight Calculator — Welded & Woven Mesh | MeshCalculator" description="Wire mesh weight calculator for welded and woven mesh — get kg/m², weight per sheet or roll and per order from wire diameter, opening or mesh count and material." extraJsonLd={extraJsonLd}>
+  <section class="max-w-4xl mx-auto px-4 py-12">
+    <h1 class="text-3xl font-bold text-theme-primary">Wire Mesh Weight Calculator</h1>
+    <p class="mt-2 text-theme-secondary">A generic mesh weight calculator for both welded and woven wire mesh: enter the wire diameter, the opening size or mesh count, and the material to get kg/m², the weight of each sheet or roll, and the total order weight in kg.</p>
+
+    <div class="mt-8 bg-theme-card border border-theme rounded-xl p-6 grid md:grid-cols-2 gap-6">
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-semibold mb-1 text-theme-primary" for="meshType">Mesh type</label>
+          <select id="meshType" class="w-full border border-theme rounded-lg px-3 py-2 bg-theme-card text-theme-primary">
+            <option value="welded" selected>Welded wire mesh — opening size</option>
+            <option value="woven">Woven wire mesh — mesh count</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold mb-1 text-theme-primary" for="material">Material</label>
+          <select id="material" class="w-full border border-theme rounded-lg px-3 py-2 bg-theme-card text-theme-primary">
+            <option value="carbon" selected>Carbon steel (7.85 g/cm³)</option>
+            <option value="galvanized">Galvanized steel (7.85 g/cm³ + zinc)</option>
+            <option value="ss304">Stainless steel 304 (7.93 g/cm³)</option>
+            <option value="ss316l">Stainless steel 316L (7.98 g/cm³)</option>
+          </select>
+          <p class="text-xs text-theme-muted mt-1">Galvanized uses the same 7.85 g/cm³ steel core; hot-dip zinc adds ~3–5% on top.</p>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold mb-1 text-theme-primary" for="diameter">Wire diameter (mm)</label>
+          <input id="diameter" type="number" step="0.01" min="0.01" value="2.5" class="w-full border border-theme rounded-lg px-3 py-2 bg-theme-card text-theme-primary" />
+        </div>
+        <div id="apertureWrap">
+          <label class="block text-sm font-semibold mb-1 text-theme-primary" for="aperture">Opening / aperture (mm)</label>
+          <input id="aperture" type="number" step="0.1" min="0.1" value="50.8" class="w-full border border-theme rounded-lg px-3 py-2 bg-theme-card text-theme-primary" />
+          <p class="text-xs text-theme-muted mt-1">Clear opening between wires, square mesh. Pitch = opening + wire diameter.</p>
+        </div>
+        <div id="meshWrap" class="hidden">
+          <label class="block text-sm font-semibold mb-1 text-theme-primary" for="meshCount">Mesh count (openings per inch)</label>
+          <input id="meshCount" type="number" step="1" min="1" value="100" class="w-full border border-theme rounded-lg px-3 py-2 bg-theme-card text-theme-primary" />
+          <p class="text-xs text-theme-muted mt-1">Plain weave. Twill weave is roughly 2× heavier — use the woven calculator below.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-semibold mb-1 text-theme-primary" for="width">Width (m)</label>
+            <input id="width" type="number" step="0.01" min="0.01" value="1.22" class="w-full border border-theme rounded-lg px-3 py-2 bg-theme-card text-theme-primary" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold mb-1 text-theme-primary" for="length">Length (m)</label>
+            <input id="length" type="number" step="0.01" min="0.01" value="2.44" class="w-full border border-theme rounded-lg px-3 py-2 bg-theme-card text-theme-primary" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold mb-1 text-theme-primary" for="qty">Number of sheets / rolls</label>
+          <input id="qty" type="number" step="1" min="1" value="10" class="w-full border border-theme rounded-lg px-3 py-2 bg-theme-card text-theme-primary" />
+        </div>
+      </div>
+
+      <div class="bg-theme-tertiary rounded-lg p-6 flex flex-col justify-center border border-theme">
+        <p class="text-sm font-semibold text-theme-muted uppercase tracking-wide">Theoretical weight</p>
+        <p id="resultKgM2" class="text-4xl font-bold mt-2 text-theme-primary">—</p>
+        <p id="resultLbFt2" class="mt-1 text-sm text-theme-muted">—</p>
+        <div class="mt-4 text-sm text-theme-secondary space-y-1">
+          <p>Per <span id="unitWord">sheet</span>: <span id="resultSheet" class="font-semibold text-theme-primary">—</span></p>
+          <p>Order total: <span id="resultOrder" class="font-semibold text-theme-primary">—</span></p>
+          <p>Opening size: <span id="opening" class="font-semibold text-theme-primary">—</span></p>
+          <p>Open area: <span id="openarea" class="font-semibold text-theme-primary">—</span></p>
+        </div>
+        <div class="mt-6 flex flex-wrap gap-2">
+          <button id="copyBtn" class="accent-bg text-sm font-semibold px-4 py-2 rounded-lg hover:opacity-90 transition-opacity on-accent">Copy Result</button>
+          <button id="shareBtn" class="border border-theme text-sm font-semibold px-4 py-2 rounded-lg hover:border-theme-muted transition-colors text-theme-primary">Share Link</button>
+          <button id="printBtn" class="border border-theme text-sm font-semibold px-4 py-2 rounded-lg hover:border-theme-muted transition-colors text-theme-primary">Print</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-10 prose max-w-none text-theme-secondary">
+      <h2 class="text-xl font-bold text-theme-primary">Wire Mesh Weight Formula</h2>
+      <p>
+        Every weight calculation — welded or woven — is the same idea: wire length per square metre × wire cross-section × material density.
+        Woven mesh is sold by mesh count (openings per inch) and welded mesh by opening size in mm, so the formula is written two ways.
+        The step-by-step algebra is in <a href="/blog/how-to-calculate-wire-mesh-weight/" class="text-theme-primary underline">how to calculate wire mesh weight</a>.
+      </p>
+
+      <h3 class="text-lg font-bold text-theme-primary">Welded wire mesh unit weight</h3>
+      <p class="bg-theme-tertiary border border-theme rounded-lg px-4 py-3 font-mono text-sm text-theme-primary">
+        kg/m² = 1.571 × ρ × d² ÷ (o + d)
+      </p>
+      <p>
+        where ρ = density (g/cm³), d = wire diameter (mm) and o = clear opening (mm). The 1.571 constant combines the two wire directions and the unit conversions; the pitch of the mesh is o + d.
+        For example, a 50.8 mm opening with 2.5 mm galvanized wire gives ≈ 1.45 kg/m². For rectangular openings, edge trim and panel layouts use the <a href="/tools/welded-wire-mesh-weight-calculator/" class="text-theme-primary underline">welded wire mesh weight calculator</a>.
+      </p>
+
+      <h3 class="text-lg font-bold text-theme-primary">Woven mesh weight per square meter</h3>
+      <p class="bg-theme-tertiary border border-theme rounded-lg px-4 py-3 font-mono text-sm text-theme-primary">
+        kg/m² = 0.0618 × ρ × mesh × d²
+      </p>
+      <p>
+        where mesh = openings per linear inch and d = wire diameter (mm). A mesh with M openings per inch has M wires per inch in each direction — about 78.74 × M metres of wire per square metre — so the constants collapse into 0.0618.
+        Twill weave packs roughly twice the wire length into the same area; for twill, dutch weave or brass and copper densities use the <a href="/tools/woven-wire-mesh-weight-calculator/" class="text-theme-primary underline">woven wire mesh weight calculator</a>.
+      </p>
+      <p>
+        Aperture from mesh count: opening (mm) = 25.4 ÷ mesh − d. To move between mesh count, micron and millimetre use the <a href="/tools/mesh-count-conversion/" class="text-theme-primary underline">mesh count conversion tool</a>, and for mesh sizes in mm, micron and mesh count see the <a href="/charts/mesh-size-chart/" class="text-theme-primary underline">mesh size chart</a>.
+      </p>
+      <p class="text-sm text-theme-muted">
+        Theoretical, bare-metal values for plain weave. Add roughly 5% for crimp and coating, and confirm with your factory before booking freight.
+      </p>
+    </div>
+
+    <div class="mt-10 prose max-w-none text-theme-secondary">
+      <h2 class="text-xl font-bold text-theme-primary">Two Worked Examples</h2>
+
+      <div class="space-y-6">
+        <div class="bg-theme-card border border-theme rounded-lg p-6">
+          <h3 class="text-lg font-bold text-theme-primary mb-3">Example 1: welded fence panel — 50.8 mm opening, 2.5 mm galvanized wire</h3>
+          <ul class="list-disc list-inside text-theme-secondary text-sm space-y-1 mb-3">
+            <li>Pitch = 50.8 + 2.5 = 53.3 mm</li>
+            <li>kg/m² = 1.571 × 7.85 × (2.5)² ÷ 53.3</li>
+            <li>kg/m² = 1.571 × 7.85 × 6.25 ÷ 53.3 ≈ <strong>1.45 kg/m²</strong> (bare steel, before zinc coating)</li>
+          </ul>
+          <p class="text-theme-secondary text-sm">
+            A 1.22 m × 2.44 m panel is 2.98 m², so it weighs ≈ 4.3 kg and a 100-panel order ≈ 430 kg. Weight per m² depends only on opening and wire diameter, so the same mesh as a 1 m × 30 m roll (30 m²) is ≈ 43 kg.
+          </p>
+        </div>
+
+        <div class="bg-theme-card border border-theme rounded-lg p-6">
+          <h3 class="text-lg font-bold text-theme-primary mb-3">Example 2: woven filter cloth — 100 mesh, 0.10 mm 304 stainless wire</h3>
+          <ul class="list-disc list-inside text-theme-secondary text-sm space-y-1 mb-3">
+            <li>kg/m² = 0.0618 × 7.93 × 100 × (0.10)²</li>
+            <li>kg/m² = 0.0618 × 7.93 × 100 × 0.01 ≈ <strong>0.49 kg/m²</strong></li>
+            <li>Opening = 25.4 ÷ 100 − 0.10 = 0.154 mm (154 µm)</li>
+          </ul>
+          <p class="text-theme-secondary text-sm">
+            A 1.0 m × 30 m roll covers 30 m², so one roll weighs ≈ 14.7 kg and a 20-roll order ≈ 294 kg. The same cloth in 316L (7.98 g/cm³) also rounds to ≈ 0.49 kg/m² — the density difference is under 1%.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-10 prose max-w-none text-theme-secondary">
+      <h2 class="text-xl font-bold text-theme-primary">Common Wire Mesh Weights</h2>
+      <p>Typical specifications and their theoretical weight per square metre, calculated with the formulas above — plain weave for the woven rows, bare metal for the galvanized rows.</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr>
+              <th class="text-left px-3 py-2 border border-theme bg-theme-tertiary text-theme-primary font-semibold">Type</th>
+              <th class="text-left px-3 py-2 border border-theme bg-theme-tertiary text-theme-primary font-semibold">Opening / mesh count</th>
+              <th class="text-left px-3 py-2 border border-theme bg-theme-tertiary text-theme-primary font-semibold">Wire dia. (mm)</th>
+              <th class="text-left px-3 py-2 border border-theme bg-theme-tertiary text-theme-primary font-semibold">Material</th>
+              <th class="text-left px-3 py-2 border border-theme bg-theme-tertiary text-theme-primary font-semibold">Weight (kg/m²)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {commonSpecs.map((row) => (
+              <tr class="border-b border-theme">
+                <td class="px-3 py-2 border border-theme text-theme-primary">{row.type}</td>
+                <td class="px-3 py-2 border border-theme text-theme-secondary">{row.spec}</td>
+                <td class="px-3 py-2 border border-theme text-theme-secondary">{row.dia}</td>
+                <td class="px-3 py-2 border border-theme text-theme-secondary">{row.material}</td>
+                <td class="px-3 py-2 border border-theme text-theme-secondary">{row.kg}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-theme-muted">Welded rows use kg/m² = 1.571 × ρ × d² ÷ (o + d); woven rows use kg/m² = 0.0618 × ρ × mesh × d².</p>
+    </div>
+
+    <div class="mt-10 prose max-w-none text-theme-secondary">
+      <h2 class="text-xl font-bold text-theme-primary">Steel Mesh Weight Calculator: Carbon, Galvanized &amp; Stainless</h2>
+      <p>The calculator applies the density of the material you pick, because at the same wire diameter and opening the geometry is identical:</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr>
+              <th class="text-left px-3 py-2 border border-theme bg-theme-tertiary text-theme-primary font-semibold">Material</th>
+              <th class="text-left px-3 py-2 border border-theme bg-theme-tertiary text-theme-primary font-semibold">Density ρ (g/cm³)</th>
+              <th class="text-left px-3 py-2 border border-theme bg-theme-tertiary text-theme-primary font-semibold">Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-b border-theme">
+              <td class="px-3 py-2 border border-theme text-theme-primary">Carbon steel</td>
+              <td class="px-3 py-2 border border-theme text-theme-secondary">7.85</td>
+              <td class="px-3 py-2 border border-theme text-theme-secondary">Baseline for fence, reinforcing and general mesh</td>
+            </tr>
+            <tr class="border-b border-theme">
+              <td class="px-3 py-2 border border-theme text-theme-primary">Galvanized steel</td>
+              <td class="px-3 py-2 border border-theme text-theme-secondary">7.85</td>
+              <td class="px-3 py-2 border border-theme text-theme-secondary">Zinc coating adds 3–5% to the steel core weight</td>
+            </tr>
+            <tr class="border-b border-theme">
+              <td class="px-3 py-2 border border-theme text-theme-primary">304 stainless steel</td>
+              <td class="px-3 py-2 border border-theme text-theme-secondary">7.93</td>
+              <td class="px-3 py-2 border border-theme text-theme-secondary">Most common industrial filtration grade</td>
+            </tr>
+            <tr class="border-b border-theme">
+              <td class="px-3 py-2 border border-theme text-theme-primary">316L stainless steel</td>
+              <td class="px-3 py-2 border border-theme text-theme-secondary">7.98</td>
+              <td class="px-3 py-2 border border-theme text-theme-secondary">Marine and chemical grade, slightly heavier</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <section class="mt-10">
+      <h2 class="text-xl font-bold text-theme-primary mb-4">Wire Mesh Weight Calculator FAQ</h2>
+      <div class="space-y-4">
+        {faqItems.map((item) => (
+          <article class="bg-theme-card border border-theme rounded-lg p-4">
+            <h3 class="font-semibold text-theme-primary">{item.question}</h3>
+            <p class="mt-2 text-sm text-theme-secondary">{item.answer}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  </section>
+
+  <script>
+    const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
+    const type = $("meshType"), material = $("material"), dia = $("diameter");
+    const aperture = $("aperture"), meshCount = $("meshCount");
+    const width = $("width"), length = $("length"), qty = $("qty");
+    const apertureWrap = document.getElementById("apertureWrap")!;
+    const meshWrap = document.getElementById("meshWrap")!;
+    const unitWord = document.getElementById("unitWord")!;
+
+    const densities: Record<string, number> = { carbon: 7.85, galvanized: 7.85, ss304: 7.93, ss316l: 7.98 };
+    // Presets used when the mesh type changes, matching the dedicated tools' defaults
+    const presets: Record<string, { aperture: string; mesh: string; dia: string; width: string; length: string }> = {
+      welded: { aperture: "50.8", mesh: "100", dia: "2.5", width: "1.22", length: "2.44" },
+      woven: { aperture: "50.8", mesh: "100", dia: "0.10", width: "1.0", length: "30" },
+    };
+
+    function showFields() {
+      const welded = type.value === "welded";
+      apertureWrap.classList.toggle("hidden", !welded);
+      meshWrap.classList.toggle("hidden", welded);
+      unitWord.textContent = welded ? "sheet" : "roll";
+    }
+
+    function resetResults() {
+      document.getElementById("resultKgM2")!.textContent = "—";
+      document.getElementById("resultLbFt2")!.textContent = "—";
+      document.getElementById("resultSheet")!.textContent = "—";
+      document.getElementById("resultOrder")!.textContent = "—";
+      document.getElementById("opening")!.textContent = "—";
+      document.getElementById("openarea")!.textContent = "—";
+    }
+
+    function calc() {
+      const welded = type.value === "welded";
+      const rho = densities[material.value] || 7.85;
+      const d = parseFloat(dia.value);
+      const w = parseFloat(width.value);
+      const l = parseFloat(length.value);
+      const n = parseFloat(qty.value);
+
+      let kgM2 = 0, opening = 0, openArea = 0;
+
+      if (welded) {
+        const o = parseFloat(aperture.value);
+        if (!o || !d || o <= 0 || d <= 0) { resetResults(); return; }
+        const pitch = o + d;
+        // Same pitch-based calculation as /tools/welded-wire-mesh-weight-calculator/
+        kgM2 = (1000 / pitch + 1000 / pitch) * 0.7854 * d * d * 1e-6 * rho * 1000;
+        opening = o;
+        openArea = (o / pitch) ** 2 * 100;
+      } else {
+        const m = parseFloat(meshCount.value);
+        if (!m || !d || m <= 0 || d <= 0) { resetResults(); return; }
+        // Same plain-weave calculation as /tools/woven-wire-mesh-weight-calculator/
+        kgM2 = 0.0618 * rho * m * d * d;
+        opening = 25.4 / m - d;
+        openArea = Math.max(0, (1 - (m * d) / 25.4) ** 2 * 100);
+      }
+
+      document.getElementById("resultKgM2")!.textContent = kgM2.toFixed(2) + " kg/m²";
+      document.getElementById("resultLbFt2")!.textContent = (kgM2 * 0.2048).toFixed(3) + " lb/ft²";
+
+      const unit = welded ? "sheet" : "roll";
+      const perUnit = w > 0 && l > 0 ? kgM2 * w * l : 0;
+      document.getElementById("resultSheet")!.textContent = perUnit > 0
+        ? `≈ ${perUnit.toFixed(1)} kg (${w} × ${l} m)`
+        : "—";
+      document.getElementById("resultOrder")!.textContent = perUnit > 0 && n > 0
+        ? `≈ ${(perUnit * n).toFixed(1)} kg (${n} ${unit}${n > 1 ? "s" : ""})`
+        : "—";
+
+      if (welded) {
+        document.getElementById("opening")!.textContent = opening.toFixed(1).replace(/\.0$/, "") + " mm";
+      } else if (opening > 0) {
+        document.getElementById("opening")!.textContent = opening.toFixed(3) + " mm (" + Math.round(opening * 1000) + " µm)";
+      } else {
+        document.getElementById("opening")!.textContent = "n/a (wire too thick for this mesh count)";
+      }
+      document.getElementById("openarea")!.textContent = openArea.toFixed(1) + " %";
+    }
+
+    function copyResult() {
+      const welded = type.value === "welded";
+      const materialText = material.options[material.selectedIndex].text;
+      const text = `Wire Mesh Weight Calculation
+Type: ${welded ? "Welded wire mesh" : "Woven wire mesh (plain weave)"}
+Material: ${materialText}
+${welded ? "Opening: " + aperture.value + " mm" : "Mesh count: " + meshCount.value + " per inch"}
+Wire Diameter: ${dia.value} mm
+Size: ${width.value} × ${length.value} m
+Quantity: ${qty.value} ${welded ? "sheets" : "rolls"}
+
+Result: ${document.getElementById("resultKgM2")!.textContent}
+Per ${welded ? "sheet" : "roll"}: ${document.getElementById("resultSheet")!.textContent}
+Order total: ${document.getElementById("resultOrder")!.textContent}
+
+Calculated with MeshCalculator`;
+
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = $("copyBtn");
+        const original = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = original; }, 2000);
+      });
+    }
+
+    function shareLink() {
+      const params = new URLSearchParams({
+        type: type.value,
+        mat: material.value,
+        dia: dia.value,
+        ap: aperture.value,
+        mesh: meshCount.value,
+        w: width.value,
+        l: length.value,
+        qty: qty.value
+      });
+      const url = window.location.origin + window.location.pathname + "?" + params.toString();
+      navigator.clipboard.writeText(url).then(() => {
+        const btn = $("shareBtn");
+        const original = btn.textContent;
+        btn.textContent = "Link Copied!";
+        setTimeout(() => { btn.textContent = original; }, 2000);
+      });
+    }
+
+    [dia, aperture, meshCount, width, length, qty].forEach((el) => el.addEventListener("input", calc));
+    material.addEventListener("change", calc);
+    type.addEventListener("change", () => {
+      const preset = presets[type.value] || presets.welded;
+      aperture.value = preset.aperture;
+      meshCount.value = preset.mesh;
+      dia.value = preset.dia;
+      width.value = preset.width;
+      length.value = preset.length;
+      showFields();
+      calc();
+    });
+    $("printBtn").addEventListener("click", () => window.print());
+    $("copyBtn").addEventListener("click", copyResult);
+    $("shareBtn").addEventListener("click", shareLink);
+
+    // Load from URL params
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get("type")) type.value = urlParams.get("type")!;
+    if (urlParams.get("mat")) material.value = urlParams.get("mat")!;
+    if (urlParams.get("dia")) dia.value = urlParams.get("dia")!;
+    if (urlParams.get("ap")) aperture.value = urlParams.get("ap")!;
+    if (urlParams.get("mesh")) meshCount.value = urlParams.get("mesh")!;
+    if (urlParams.get("w")) width.value = urlParams.get("w")!;
+    if (urlParams.get("l")) length.value = urlParams.get("l")!;
+    if (urlParams.get("qty")) qty.value = urlParams.get("qty")!;
+
+    showFields();
+    calc();
+  </script>
+
+  <section class="max-w-6xl mx-auto px-4 py-8">
+    <h2 class="text-xl font-bold text-theme-primary mb-4">Related Guides</h2>
+    <div class="grid md:grid-cols-3 gap-4">
+        <a href="/tools/welded-wire-mesh-weight-calculator/" class="bg-theme-card border border-theme rounded-lg p-4 hover:border-theme-primary transition block">
+          <div class="font-semibold text-theme-primary">Welded Wire Mesh Weight Calculator</div>
+          <div class="text-sm text-theme-secondary">Rectangular openings, panels and aluminum</div>
+        </a>
+        <a href="/tools/woven-wire-mesh-weight-calculator/" class="bg-theme-card border border-theme rounded-lg p-4 hover:border-theme-primary transition block">
+          <div class="font-semibold text-theme-primary">Woven Wire Mesh Weight Calculator</div>
+          <div class="text-sm text-theme-secondary">Twill weave, brass, copper and lb/ft²</div>
+        </a>
+        <a href="/blog/how-to-calculate-wire-mesh-weight/" class="bg-theme-card border border-theme rounded-lg p-4 hover:border-theme-primary transition block">
+          <div class="font-semibold text-theme-primary">How to Calculate Mesh Weight</div>
+          <div class="text-sm text-theme-secondary">The formula behind the tool, step by step</div>
+        </a>
+        <a href="/tools/mesh-count-conversion/" class="bg-theme-card border border-theme rounded-lg p-4 hover:border-theme-primary transition block">
+          <div class="font-semibold text-theme-primary">Mesh Count to Micron Converter</div>
+          <div class="text-sm text-theme-secondary">Mesh count ↔ micron ↔ mm ↔ inch</div>
+        </a>
+        <a href="/charts/mesh-size-chart/" class="bg-theme-card border border-theme rounded-lg p-4 hover:border-theme-primary transition block">
+          <div class="font-semibold text-theme-primary">Mesh Size Chart</div>
+          <div class="text-sm text-theme-secondary">Mesh size in mm, micron and mesh count</div>
+        </a>
+    </div>
+  </section>
+  <FaqJsonLd items={faqItems} />
+</Base>
