@@ -2,10 +2,11 @@
 import Base from "../../layouts/Base.astro";
 ---
 
-<Base title="Wire Mesh Size Chart — Interactive Mesh Count, Wire Gauge & Opening | MeshCalculator" description="Interactive wire mesh specification chart. Filter by mesh count, wire diameter, opening size. Export CSV. Stainless steel woven mesh specs."}>
+<Base title="Mesh Size Chart — Mesh Size in mm, Micron and Mesh Count | MeshCalculator" description="Mesh Size Chart — mesh size in mm, micron and mesh count in one interactive table. Mesh sizes by application, conversion to micron and to wire gauge.">
   <section class="max-w-6xl mx-auto px-4 py-12">
     <h1 class="text-3xl font-bold text-theme-primary">Wire Mesh Size Chart</h1>
     <p class="mt-2 text-theme-secondary">Interactive specification chart for stainless steel woven wire mesh. Filter, sort, and export to find your exact spec.</p>
+    <p class="mt-3 text-theme-secondary text-sm">Mesh size is the clear opening between two adjacent wires — the gap that decides what passes through. It is written three ways: mesh count (openings per linear inch), the opening in millimetres, and the same opening in micron (mm × 1,000) for fine filtration. Read a row by taking the mesh count in the first column, the opening in mm in the third (× 1,000 for micron) and the wire diameter in the second — it is the wire diameter, not the mesh count alone, that fixes the final opening size.</p>
 
     <!-- Interactive Controls -->
     <div class="mt-8 bg-theme-card border border-theme rounded-xl p-6">
@@ -104,10 +105,70 @@ import Base from "../../layouts/Base.astro";
     </div>
     <p class="text-sm text-theme-muted mt-4">China factories usually quote wire diameter in mm, not gauge. Always specify mm to avoid confusion. Use the <a href="/tools/woven-wire-mesh-weight-calculator/" class="accent-text font-semibold">mesh weight calculator</a> to estimate weight from a selected specification and the <a href="/tools/fob-price-calculator/" class="accent-text font-semibold">FOB export price calculator</a> to price the order in USD.</p>
 
+    <!-- Mesh size in mm -->
+    <h2 class="text-xl font-bold text-theme-primary mt-12">Mesh size in mm</h2>
+    <div class="mt-4 text-theme-secondary text-sm space-y-3">
+      <p>Mesh size in mm is the clear opening between two adjacent wires, measured in millimetres. For woven mesh it follows from the mesh count and the wire diameter: <span class="font-mono text-theme-primary">opening (mm) = 25.4 ÷ mesh count − wire diameter (mm)</span>. A 100 mesh cloth with 0.10 mm wire has a 0.154 mm opening; a 20 mesh cloth with 0.40 mm wire has 0.87 mm. Both are rows in the table above.</p>
+      <p>Welded mesh is usually specified the other way round: the opening is given directly (25.4 mm, 50.8 mm, 76.2 mm) and the mesh count is derived from it. If a supplier quotes only a mesh number or only a millimetre size, confirm the wire diameter it assumes — the same mesh count gives different openings with different wire, and the same opening gives different weights.</p>
+    </div>
+
+    <!-- Mesh sizes by application -->
+    <h2 class="text-xl font-bold text-theme-primary mt-10">Mesh sizes by application</h2>
+    <div class="overflow-x-auto mt-4">
+      <table class="w-full text-sm border-collapse">
+        <thead>
+          <tr>
+            <th class="text-left px-3 py-2 border border-theme bg-theme-tertiary text-theme-primary font-semibold">Application</th>
+            <th class="text-left px-3 py-2 border border-theme bg-theme-tertiary text-theme-primary font-semibold">Typical mesh size</th>
+            <th class="text-left px-3 py-2 border border-theme bg-theme-tertiary text-theme-primary font-semibold">Opening (mm)</th>
+            <th class="text-left px-3 py-2 border border-theme bg-theme-tertiary text-theme-primary font-semibold">Opening (µm)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="border-b border-theme"><td class="px-3 py-2 border border-theme text-theme-primary">Heavy screening, gravel</td><td class="px-3 py-2 border border-theme text-theme-secondary">2–8 mesh</td><td class="px-3 py-2 border border-theme text-theme-secondary">2.48–10.90</td><td class="px-3 py-2 border border-theme text-theme-secondary">2,480–10,900</td></tr>
+          <tr class="border-b border-theme"><td class="px-3 py-2 border border-theme text-theme-primary">Water and oil filtration</td><td class="px-3 py-2 border border-theme text-theme-secondary">20–40 mesh</td><td class="px-3 py-2 border border-theme text-theme-secondary">0.39–0.87</td><td class="px-3 py-2 border border-theme text-theme-secondary">390–870</td></tr>
+          <tr class="border-b border-theme"><td class="px-3 py-2 border border-theme text-theme-primary">Standard filter cloth</td><td class="px-3 py-2 border border-theme text-theme-secondary">60–100 mesh</td><td class="px-3 py-2 border border-theme text-theme-secondary">0.154–0.23</td><td class="px-3 py-2 border border-theme text-theme-secondary">154–230</td></tr>
+          <tr class="border-b border-theme"><td class="px-3 py-2 border border-theme text-theme-primary">Fine screening, pharmaceutical</td><td class="px-3 py-2 border border-theme text-theme-secondary">150–200 mesh</td><td class="px-3 py-2 border border-theme text-theme-secondary">0.077–0.099</td><td class="px-3 py-2 border border-theme text-theme-secondary">77–99</td></tr>
+          <tr class="border-b border-theme"><td class="px-3 py-2 border border-theme text-theme-primary">Lab, ultra-fine filtration</td><td class="px-3 py-2 border border-theme text-theme-secondary">325–500 mesh</td><td class="px-3 py-2 border border-theme text-theme-secondary">0.026–0.043</td><td class="px-3 py-2 border border-theme text-theme-secondary">26–43</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="text-sm text-theme-muted mt-4">Ranges follow the typical uses in the chart above, with the openings calculated from the listed wire diameters — the exact opening and weight always depend on the wire you choose.</p>
+
+    <!-- Conversion to micron and wire gauge -->
+    <h2 class="text-xl font-bold text-theme-primary mt-10">Mesh size to micron and to wire gauge</h2>
+    <div class="mt-4 text-theme-secondary text-sm space-y-3">
+      <p>Micron is the same opening expressed in thousandths of a millimetre: 0.154 mm = 154 µm, 0.043 mm = 43 µm. Multiply the mm opening by 1,000, or use the <a href="/tools/mesh-count-conversion/" class="accent-text font-semibold">mesh count conversion tool</a> to go from mesh count straight to micron, millimetre and inch, with the ASTM E11 sieve series alongside.</p>
+      <p>Wire gauge describes the wire rather than the opening, and the same gauge number means different diameters in different systems — 16 SWG is 1.626 mm while 16 AWG is 1.291 mm — so convert the gauge to mm before comparing mesh sizes. The gauge table above and the <a href="/tools/wire-gauge-conversion/" class="accent-text font-semibold">wire gauge conversion tool</a> cover the common sizes; most Chinese factories quote wire diameter in mm directly.</p>
+      <p>Once the mesh size is fixed, the <a href="/tools/wire-mesh-weight-calculator/" class="accent-text font-semibold">wire mesh weight calculator</a> turns the same specification into kg/m², weight per sheet or roll and total order weight, for welded and woven mesh in carbon steel, galvanized, 304 and 316L stainless.</p>
+    </div>
+
+    <!-- FAQ -->
+    <h2 class="text-xl font-bold text-theme-primary mt-10">Mesh size FAQ</h2>
+    <div class="mt-4 space-y-3">
+      <details class="bg-theme-card border border-theme rounded-lg p-4">
+        <summary class="font-semibold text-theme-primary cursor-pointer">What does mesh size mean in mm?</summary>
+        <p class="mt-2 text-sm text-theme-secondary">Mesh size in mm is the clear opening between two adjacent wires, not the distance between wire centres. For woven mesh it equals 25.4 ÷ mesh count − wire diameter; for welded mesh it is the opening the supplier states. A 100 mesh cloth with 0.10 mm wire therefore has a 0.154 mm mesh size.</p>
+      </details>
+      <details class="bg-theme-card border border-theme rounded-lg p-4">
+        <summary class="font-semibold text-theme-primary cursor-pointer">Which mesh size do I need for my application?</summary>
+        <p class="mt-2 text-sm text-theme-secondary">It depends on the smallest particle the screen must hold back: gravel and heavy screening sit around 2–8 mesh, water and oil filtration around 20–40 mesh, standard filter cloth around 60–100 mesh, pharmaceutical screening around 150–200 mesh and lab work at 325 mesh and finer. Pick the opening first, then choose the wire diameter that gives it at your mesh count.</p>
+      </details>
+      <details class="bg-theme-card border border-theme rounded-lg p-4">
+        <summary class="font-semibold text-theme-primary cursor-pointer">How do I convert mesh size to micron?</summary>
+        <p class="mt-2 text-sm text-theme-secondary">Multiply the opening in mm by 1,000. A 200 mesh cloth with 0.05 mm wire has a 0.077 mm opening, which is 77 µm. Micron is not the same as mesh count: 100 mesh is roughly 154 µm with 0.10 mm wire but a different figure with a heavier wire, so always convert from the opening or use the mesh count conversion tool.</p>
+      </details>
+      <details class="bg-theme-card border border-theme rounded-lg p-4">
+        <summary class="font-semibold text-theme-primary cursor-pointer">How does mesh size relate to wire gauge?</summary>
+        <p class="mt-2 text-sm text-theme-secondary">The wire gauge sets the wire diameter, and the wire diameter sets the opening for a given mesh count. Two cloths with the same mesh count but different gauge have different mesh sizes and different weights. Gauges are ambiguous between AWG and SWG, so convert the gauge to mm first — the gauge table above and the wire gauge conversion tool do that.</p>
+      </details>
+    </div>
+
     <!-- CTA -->
     <div class="mt-10 bg-theme-tertiary border border-theme rounded-xl p-6">
       <p class="font-semibold text-theme-primary">Need an exact weight for your spec?</p>
       <a href="/tools/woven-wire-mesh-weight-calculator/" class="accent-text font-semibold">Use the weight calculator →</a>
+      <p class="mt-2 text-sm text-theme-secondary">Working in welded mesh, or want one tool for both mesh types? Start from the <a href="/tools/wire-mesh-weight-calculator/" class="accent-text font-semibold">wire mesh weight calculator</a>.</p>
     </div>
   </section>
 
