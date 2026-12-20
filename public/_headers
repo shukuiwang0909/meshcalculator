@@ -3,6 +3,7 @@
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin
   Cache-Control: public, max-age=0, must-revalidate
+  Content-Security-Policy: script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://www.clarity.ms https://scripts.clarity.ms https://static.cloudflareinsights.com https://plausible.shipsolo.io; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://www.clarity.ms https://c.clarity.ms https://z.clarity.ms https://cloudflareinsights.com https://plausible.shipsolo.io https://formspree.io; img-src 'self' data: blob: https: https://www.clarity.ms https://c.clarity.ms https://z.clarity.ms; form-action 'self' https://formspree.io; base-uri 'self'
 
 /tools/*
   Cache-Control: public, max-age=0, must-revalidate
