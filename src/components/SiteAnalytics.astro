@@ -1,16 +1,17 @@
 ---
 /**
- * Measurement tags for the site, read from lib/site-config.json (analyticsTags).
+ * Measurement tags for the site.
+ *
+ * Clarity's public id is kept statically in this component so a production
+ * build can load it even when site settings are unavailable. Optional gtm,
+ * cloudflare and plausible tags still come from lib/site-config.json only
+ * when present there.
  *
  * Renders no visible markup: the vendor <script> elements (plus the
  * bootstrap lines a vendor requires before its script runs), and only on a
  * production build (`astro build`, where import.meta.env.PROD is true),
  * plus the site_events client helper, emitted whenever the config carries
  * siteEvents settings so preview and production both report visits.
- *
- * Every address in this file is one of the five vendor addresses; ids, tokens
- * and the Plausible script URL come from the config, so a later id change
- * needs no code change.
  */
 import siteConfig from "../../lib/site-config.json";
 
@@ -27,7 +28,19 @@ interface AnalyticsTags {
   };
 }
 
-const tags: AnalyticsTags = (siteConfig as { analyticsTags?: AnalyticsTags }).analyticsTags ?? {};
+// Public Clarity id baked into production code; never fetched from an API/DB.
+const analyticsTags: AnalyticsTags = {
+  clarity: "zv9f9oz46u",
+};
+
+const configAnalyticsTags: AnalyticsTags = (siteConfig as { analyticsTags?: AnalyticsTags }).analyticsTags ?? {};
+
+// Static clarity id wins; optional gtm/cloudflare/plausible tags are read only
+// when lib/site-config.json supplies them.
+const tags: AnalyticsTags = {
+  ...configAnalyticsTags,
+  ...analyticsTags,
+};
 
 const isProduction = import.meta.env.PROD;
 
@@ -40,8 +53,23 @@ const ga4Bootstrap = tags.ga4
     ].join("\n")
   : "";
 
-const clarityBootstrap = tags.clarity
-  ? "window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };"
+const clarityLoader = tags.clarity
+  ? [
+      "(function () {",
+      `  var id = ${JSON.stringify(tags.clarity)};`,
+      `  var src = ${JSON.stringify(`https://www.clarity.ms/tag/${tags.clarity}`)};`,
+      "  if (!id || !src) return;",
+      "  if (window.__mcClarityLoaded) return;",
+      "  if (document.querySelector('script[data-mc-clarity=\"' + id + '\"]')) return;",
+      "  window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };",
+      "  window.__mcClarityLoaded = true;",
+      "  var script = document.createElement(\"script\");",
+      "  script.async = true;",
+      "  script.src = src;",
+      "  script.setAttribute(\"data-mc-clarity\", id);",
+      "  (document.head || document.documentElement).appendChild(script);",
+      "})();",
+    ].join("\n")
   : "";
 
 const gtmBootstrap = tags.gtm
@@ -153,10 +181,7 @@ const siteEventsBootstrap = tags.siteEvents?.endpoint
 )}
 
 {isProduction && tags.clarity && (
-  <Fragment>
-    <script is:inline set:html={clarityBootstrap}></script>
-    <script is:inline async src={`https://www.clarity.ms/tag/${tags.clarity}`}></script>
-  </Fragment>
+  <script is:inline set:html={clarityLoader}></script>
 )}
 
 {isProduction && tags.gtm && (
