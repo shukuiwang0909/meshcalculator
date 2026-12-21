@@ -24,23 +24,28 @@ const extraJsonLd = [
     mainEntity: [
       {
         "@type": "Question",
-        name: "What does mesh count mean for wire mesh?",
-        acceptedAnswer: { "@type": "Answer", text: "Mesh count is the number of openings per linear inch. A 100-mesh screen has 100 openings per inch. Higher mesh count means smaller openings and finer filtration. The actual opening size depends on both the mesh count and the wire diameter." },
+        name: "What is 100 mesh in microns?",
+        acceptedAnswer: { "@type": "Answer", text: "100 mesh has a nominal ASTM E11 opening of 150 µm. For woven mesh made with 0.100 mm wire, the clear opening is 25.4 ÷ 100 − 0.100 = 0.154 mm = 154 µm. The nominal value is the test-sieve designation; the calculated value describes the actual cloth." },
       },
       {
         "@type": "Question",
-        name: "How do I convert mesh count to microns?",
-        acceptedAnswer: { "@type": "Answer", text: "The opening size in mm = 25.4 / mesh − wire diameter. Multiply by 1,000 to get microns. For example, 100-mesh with 0.10 mm wire gives an opening of 0.154 mm = 154 µm. The ASTM E11 sieve table gives nominal openings for standard sieve sizes." },
+        name: "What is 325 mesh in microns?",
+        acceptedAnswer: { "@type": "Answer", text: "325 mesh has a nominal ASTM E11 opening of 45 µm. With 0.035 mm wire, 25.4 ÷ 325 = 0.0782 mm ≈ 78.2 µm, and 78.2 − 35 = 43 µm actual opening. Very fine cloth therefore depends heavily on wire diameter." },
       },
       {
         "@type": "Question",
-        name: "What is the ASTM E11 standard for wire mesh sieves?",
-        acceptedAnswer: { "@type": "Answer", text: "ASTM E11 specifies standard wire cloth test sieves used in particle size analysis. It defines nominal opening sizes from 38 µm (400 mesh) to 4,750 µm (4 mesh), with tolerances on wire diameter and opening uniformity. The same designations are used in ISO 565." },
+        name: "What is a micron conversion table, and when should I use nominal ASTM E11 values versus the actual opening?",
+        acceptedAnswer: { "@type": "Answer", text: "A micron conversion table lists mesh count against opening size in microns, millimetres and inches. Use nominal ASTM E11 values when a sieve specification or particle-size method calls out an ASTM E11 or ISO 565 sieve, because those openings are standardised. Use opening = 25.4 ÷ mesh − wire diameter when you have woven mesh with a known wire diameter and need the actual clear opening." },
       },
       {
         "@type": "Question",
-        name: "Why does the same mesh count have different opening sizes from different suppliers?",
-        acceptedAnswer: { "@type": "Answer", text: "Opening size equals 25.4/mesh − wire diameter. Different wire diameters — even within tolerance — produce different opening sizes for the same mesh count. Always specify both mesh count and wire diameter together to avoid ambiguity when ordering." },
+        name: "How do I convert mesh to micron for screen mesh sizes?",
+        acceptedAnswer: { "@type": "Answer", text: "Mesh count is openings per linear inch. Convert the pitch to millimetres with 25.4 ÷ mesh, subtract the wire diameter in millimetres, then multiply by 1,000 to get microns. If you only have a mesh count and no wire diameter, read the nominal table above. Wire specified in SWG or AWG must first be converted to mm with the wire gauge conversion tool." },
+      },
+      {
+        "@type": "Question",
+        name: "Why can two 100-mesh specifications have different openings?",
+        acceptedAnswer: { "@type": "Answer", text: "Because opening = 25.4 ÷ 100 − wire diameter. A 100-mesh cloth with 0.100 mm wire has a 154 µm opening, while the same mesh count with 0.120 mm wire has 25.4 ÷ 100 − 0.120 = 0.134 mm = 134 µm. Wire diameter tolerance and different gauge standards add further variation, so always specify both mesh count and wire diameter, or specify the opening directly, when ordering." },
       },
     ],
   },
@@ -76,14 +81,15 @@ const extraJsonLd = [
     </div>
 
     <div class="mt-10 prose max-w-none">
-      <h2 class="text-xl font-bold text-theme-primary">ASTM E11 Standard Sieve Series (nominal)</h2>
+      <h2 class="text-xl font-bold text-theme-primary">Mesh ↔ micron conversion table — nominal (ASTM E11)</h2>
       <div class="overflow-x-auto mt-4">
         <table class="w-full text-sm border-collapse">
           <thead>
             <tr>
-              <th class="text-left px-3 py-2 border border-theme bg-theme-tertiary text-theme-primary font-semibold">Mesh</th>
+              <th class="text-left px-3 py-2 border border-theme bg-theme-tertiary text-theme-primary font-semibold">Mesh count</th>
               <th class="text-left px-3 py-2 border border-theme bg-theme-tertiary text-theme-primary font-semibold">Nominal opening (µm)</th>
-              <th class="text-left px-3 py-2 border border-theme bg-theme-tertiary text-theme-primary font-semibold">≈ mm</th>
+              <th class="text-left px-3 py-2 border border-theme bg-theme-tertiary text-theme-primary font-semibold">mm</th>
+              <th class="text-left px-3 py-2 border border-theme bg-theme-tertiary text-theme-primary font-semibold">inch</th>
             </tr>
           </thead>
           <tbody>
@@ -92,12 +98,57 @@ const extraJsonLd = [
                 <td class="px-3 py-2 border border-theme text-theme-primary">{m}</td>
                 <td class="px-3 py-2 border border-theme text-theme-secondary">{um}</td>
                 <td class="px-3 py-2 border border-theme text-theme-secondary">{(um / 1000).toFixed(um >= 1000 ? 2 : 3)}</td>
+                <td class="px-3 py-2 border border-theme text-theme-secondary">{(um / 25400).toFixed(4)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p class="text-sm text-theme-muted mt-4">Nominal values from ASTM E11 / ISO 565. Actual opening depends on wire diameter: opening = 25.4/mesh − wire dia (mm).</p>
+      <p class="text-sm text-theme-muted mt-4">Nominal (ASTM E11 / ISO 565) values. The mm column is the micron value ÷ 1,000; the inch column is the mm value ÷ 25.4 (equivalently µm ÷ 25,400). Actual opening depends on wire diameter: opening = 25.4/mesh − wire dia (mm).</p>
+
+      <p class="mt-4 text-theme-secondary">The table covers the full nominal series from 4 mesh (4,750 µm) to 400 mesh (38 µm). Use it as a sieve-specification reference. For a woven mesh product, the actual clear opening is not read from the mesh count alone: subtract the wire diameter from the pitch. The same mesh count with a heavier wire has a smaller opening and a higher weight per square metre. For typical wire diameters and openings used in woven cloth, see the <a href="/charts/mesh-size-chart/" class="accent-text font-semibold">wire mesh size chart</a>. If the wire is quoted in SWG or AWG, convert it with the <a href="/tools/wire-gauge-conversion/" class="accent-text font-semibold">wire gauge conversion tool</a> before applying the formula.</p>
+
+      <h2 class="mt-10 text-xl font-bold text-theme-primary">100 mesh to micron</h2>
+      <p class="mt-2 text-theme-secondary">Start with the mesh count: 100 mesh means 100 openings per linear inch. One inch is 25.4 mm, so the pitch — the distance from one wire centre to the next — is 25.4 ÷ 100 = 0.254 mm, which is 254 µm. The clear opening is the pitch minus one wire diameter. With 0.100 mm wire:</p>
+      <p class="mt-3 bg-theme-tertiary border border-theme rounded-lg px-4 py-3 font-mono text-sm text-theme-primary">
+        opening = 25.4 ÷ mesh − wire diameter<br />
+        opening = 25.4 ÷ 100 − 0.100 = 0.254 − 0.100 = 0.154 mm = 154 µm<br />
+        in microns: 254 − 100 = 154 µm
+      </p>
+      <p class="mt-3 text-theme-secondary">So a 100-mesh cloth with 0.100 mm wire has an actual opening of 154 µm (0.0061 inch). The nominal ASTM E11 opening for a 100-mesh test sieve is 150 µm. Use the nominal 150 µm value when a specification calls out an ASTM E11 or ISO 565 sieve; use the calculated 154 µm value when describing woven mesh made with 0.100 mm wire. If the wire is quoted as a gauge number, convert it to millimetres first with the <a href="/tools/wire-gauge-conversion/" class="accent-text font-semibold">wire gauge conversion tool</a> — mesh count alone is not enough to determine the opening.</p>
+
+      <h2 class="mt-10 text-xl font-bold text-theme-primary">325 mesh to micron</h2>
+      <p class="mt-2 text-theme-secondary">For 325 mesh, the pitch is 25.4 ÷ 325 = 0.07815 mm, or about 78.2 µm. Subtract one wire diameter. With 0.035 mm wire (35 µm):</p>
+      <p class="mt-3 bg-theme-tertiary border border-theme rounded-lg px-4 py-3 font-mono text-sm text-theme-primary">
+        opening = 25.4 ÷ 325 − 0.035<br />
+        opening = 0.0782 − 0.035 = 0.0432 mm ≈ 43 µm<br />
+        in microns, rounded: 78.2 − 35 = 43 µm
+      </p>
+      <p class="mt-3 text-theme-secondary">The nominal ASTM E11 opening for a 325-mesh test sieve is 45 µm; the calculated opening with 0.035 mm wire is about 43 µm. The difference matters for fine filtration because a small change in wire diameter changes the opening by a large percentage. To compare typical woven-mesh specifications and weights per square metre, use the <a href="/charts/mesh-size-chart/" class="accent-text font-semibold">wire mesh size chart</a>. Once the mesh and wire are fixed, estimate kg/m² with the <a href="/tools/woven-wire-mesh-weight-calculator/" class="accent-text font-semibold">woven wire mesh weight calculator</a>.</p>
+
+      <h2 class="mt-10 text-xl font-bold text-theme-primary">Frequently asked questions</h2>
+      <div class="mt-4 space-y-3">
+        <details class="bg-theme-card border border-theme rounded-lg p-4">
+          <summary class="font-semibold text-theme-primary cursor-pointer">What is 100 mesh in microns?</summary>
+          <p class="mt-2 text-sm text-theme-secondary">100 mesh has a nominal ASTM E11 opening of 150 µm. For woven mesh made with 0.100 mm wire, the clear opening is 25.4 ÷ 100 − 0.100 = 0.154 mm = 154 µm. The nominal value is the test-sieve designation; the calculated value describes the actual cloth.</p>
+        </details>
+        <details class="bg-theme-card border border-theme rounded-lg p-4">
+          <summary class="font-semibold text-theme-primary cursor-pointer">What is 325 mesh in microns?</summary>
+          <p class="mt-2 text-sm text-theme-secondary">325 mesh has a nominal ASTM E11 opening of 45 µm. With 0.035 mm wire, 25.4 ÷ 325 = 0.0782 mm ≈ 78.2 µm, and 78.2 − 35 = 43 µm actual opening. Very fine cloth therefore depends heavily on wire diameter.</p>
+        </details>
+        <details class="bg-theme-card border border-theme rounded-lg p-4">
+          <summary class="font-semibold text-theme-primary cursor-pointer">What is a micron conversion table, and when should I use nominal ASTM E11 values versus the actual opening?</summary>
+          <p class="mt-2 text-sm text-theme-secondary">A micron conversion table lists mesh count against opening size in microns, millimetres and inches. Use nominal ASTM E11 values when a sieve specification or particle-size method calls out an ASTM E11 or ISO 565 sieve, because those openings are standardised. Use opening = 25.4 ÷ mesh − wire diameter when you have woven mesh with a known wire diameter and need the actual clear opening. The table on this page gives the nominal sieve series; the formula gives the actual opening.</p>
+        </details>
+        <details class="bg-theme-card border border-theme rounded-lg p-4">
+          <summary class="font-semibold text-theme-primary cursor-pointer">How do I convert mesh to micron for screen mesh sizes?</summary>
+          <p class="mt-2 text-sm text-theme-secondary">Mesh count is openings per linear inch. Convert the pitch to millimetres with 25.4 ÷ mesh, subtract the wire diameter in millimetres, then multiply by 1,000 to get microns. If you only have a mesh count and no wire diameter, read the nominal table above. For a list of typical wire diameters and openings, see the <a href="/charts/mesh-size-chart/" class="accent-text font-semibold">wire mesh size chart</a>. Wire specified in SWG or AWG must first be converted to mm with the <a href="/tools/wire-gauge-conversion/" class="accent-text font-semibold">wire gauge conversion tool</a>.</p>
+        </details>
+        <details class="bg-theme-card border border-theme rounded-lg p-4">
+          <summary class="font-semibold text-theme-primary cursor-pointer">Why can two 100-mesh specifications have different openings?</summary>
+          <p class="mt-2 text-sm text-theme-secondary">Because opening = 25.4 ÷ 100 − wire diameter. A 100-mesh cloth with 0.100 mm wire has a 154 µm opening, while the same mesh count with 0.120 mm wire has 25.4 ÷ 100 − 0.120 = 0.134 mm = 134 µm. Wire diameter tolerance and different gauge standards add further variation, so always specify both mesh count and wire diameter, or specify the opening directly, when ordering.</p>
+        </details>
+      </div>
     </div>
   </section>
 
