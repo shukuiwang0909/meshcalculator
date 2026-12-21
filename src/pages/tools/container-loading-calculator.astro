@@ -184,6 +184,40 @@ const extraJsonLd = [
       </table>
     </div>
 
+    <!-- 20ft Container Loading Worked Example -->
+    <h2 class="text-xl font-bold text-theme-primary mt-12">20ft container loading worked example</h2>
+    <p class="mt-2 text-theme-secondary">These estimates use the 20ft Standard figures from the specifications table above — interior 5.90 × 2.35 × 2.39 m, 33.2 CBM, 28,200 kg payload — and the same packing logic and product presets the calculator on this page uses. Real loads depend on pallets, dunnage and stacking method, so treat these as planning estimates and confirm the final count with your loader.</p>
+
+    <div class="mt-4 grid md:grid-cols-2 gap-4">
+      <div class="bg-theme-card border border-theme rounded-xl p-6">
+        <h3 class="font-bold text-theme-primary">Worked example 1: wire mesh rolls</h3>
+        <p class="mt-2 text-sm text-theme-secondary">Preset: woven wire mesh roll, 30 m long × 1 m wide × 0.5 m high, 50 kg per roll (the calculator treats each roll by its bounding-box volume).</p>
+        <ul class="mt-3 space-y-2 text-sm text-theme-secondary">
+          <li><strong class="text-theme-primary">Volume per roll:</strong> 30 × 1 × 0.5 = 15 m³.</li>
+          <li><strong class="text-theme-primary">Rolls by volume:</strong> 33.2 ÷ 15 = 2.21 → 2 rolls.</li>
+          <li><strong class="text-theme-primary">Rolls by weight:</strong> 28,200 ÷ 50 = 564 rolls.</li>
+          <li><strong class="text-theme-primary">Binding limit:</strong> volume (2 &lt; 564), so CBM runs out long before the weight pay limit.</li>
+          <li><strong class="text-theme-primary">Total weight:</strong> 2 × 50 = 100 kg, about 0.4% of the 28,200 kg payload.</li>
+          <li><strong class="text-theme-primary">Space used:</strong> 2 × 15 = 30 m³, or 30 ÷ 33.2 = 90.4% of the 33.2 CBM.</li>
+        </ul>
+        <p class="mt-3 text-sm text-theme-secondary">Estimate: 2 rolls per 20ft Standard under the calculator's box-volume rule; the payload is not a constraint. Because the rule treats a cylindrical roll as a full box, standing rolls on end (as the loading tips above recommend) can use the container better in practice — confirm the real count with your loader.</p>
+      </div>
+
+      <div class="bg-theme-card border border-theme rounded-xl p-6">
+        <h3 class="font-bold text-theme-primary">Worked example 2: welded wire mesh panels</h3>
+        <p class="mt-2 text-sm text-theme-secondary">Preset: welded panel, 2.4 m long × 1.2 m wide × 0.05 m stacked height, 15 kg per panel.</p>
+        <ul class="mt-3 space-y-2 text-sm text-theme-secondary">
+          <li><strong class="text-theme-primary">Volume per panel:</strong> 2.4 × 1.2 × 0.05 = 0.144 m³.</li>
+          <li><strong class="text-theme-primary">Panels by volume:</strong> 33.2 ÷ 0.144 = 230.56 → 230 panels.</li>
+          <li><strong class="text-theme-primary">Panels by weight:</strong> 28,200 ÷ 15 = 1,880 panels.</li>
+          <li><strong class="text-theme-primary">Binding limit:</strong> volume (230 &lt; 1,880), so the stack fills the container before the payload is reached.</li>
+          <li><strong class="text-theme-primary">Total weight:</strong> 230 × 15 = 3,450 kg, about 12.2% of the 28,200 kg payload.</li>
+          <li><strong class="text-theme-primary">Space used:</strong> 230 × 0.144 = 33.12 m³, or 33.12 ÷ 33.2 = 99.8% of the 33.2 CBM.</li>
+        </ul>
+        <p class="mt-3 text-sm text-theme-secondary">Estimate: 230 panels per 20ft Standard by the volume rule, using nearly all of the 33.2 CBM while staying far below the 28,200 kg payload. Volume is the binding limit; the weight pay limit is not reached.</p>
+      </div>
+    </div>
+
     <!-- Loading Tips -->
     <div class="mt-8 bg-theme-tertiary border border-theme rounded-xl p-6">
       <h3 class="font-bold text-theme-primary mb-3">Loading Tips for Wire Mesh</h3>
