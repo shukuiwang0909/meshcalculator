@@ -36,32 +36,34 @@ const categoryToProduct: Record<string, string> = {
         此询盘将直接发送给：<strong id="factory-name" class="text-theme-primary"></strong>
       </div>
 
-      <div>
-        <label class="block text-sm font-semibold mb-1" for="product">产品类型</label>
-        <select id="product" name="product" class="w-full border border-theme rounded-lg px-3 py-2 bg-theme-card" required>
-          <option value="">请选择…</option>
-          <option>不锈钢编织网</option>
-          <option>焊接丝网 / 网片</option>
-          <option>护栏系统</option>
-          <option>石笼网</option>
-          <option>扩张网 / 冲孔板</option>
-          <option>其他</option>
-        </select>
-      </div>
-      <div>
-        <label class="block text-sm font-semibold mb-1" for="spec">规格</label>
-        <textarea id="spec" name="spec" rows="4" required placeholder="例如：SS304 编织网，100 目，0.10mm 丝径，1.0m 宽 × 30m 卷，数量 500 m²"
-          class="w-full border border-theme rounded-lg px-3 py-2"></textarea>
-      </div>
+      <input type="hidden" name="product" id="product-input" value="" />
+
+      <!-- 称呼（选填） -->
       <div class="grid grid-cols-2 gap-4">
         <div>
-          <label class="block text-sm font-semibold mb-1" for="email">您的邮箱</label>
-          <input id="email" name="email" type="email" required class="w-full border border-theme rounded-lg px-3 py-2" />
+          <label class="block text-sm font-semibold mb-1" for="name">姓名 <span class="text-theme-muted font-normal">（选填）</span></label>
+          <input id="name" name="name" type="text" class="w-full border border-theme rounded-lg px-3 py-2 bg-theme-card" placeholder="张工" />
         </div>
         <div>
-          <label class="block text-sm font-semibold mb-1" for="country">国家</label>
-          <input id="country" name="country" type="text" class="w-full border border-theme rounded-lg px-3 py-2" />
+          <label class="block text-sm font-semibold mb-1" for="company">公司名称 <span class="text-theme-muted font-normal">（选填）</span></label>
+          <input id="company" name="company" type="text" class="w-full border border-theme rounded-lg px-3 py-2 bg-theme-card" placeholder="××贸易有限公司" />
         </div>
+      </div>
+
+      <!-- 邮箱（必填） -->
+      <div>
+        <label class="block text-sm font-semibold mb-1" for="email">您的邮箱 *</label>
+        <input id="email" name="email" type="email" required class="w-full border border-theme rounded-lg px-3 py-2" placeholder="name@company.com" />
+      </div>
+
+      <!-- 规格需求（必填） -->
+      <div>
+        <label class="block text-sm font-semibold mb-1" for="spec">规格需求 *</label>
+        <textarea id="spec" name="spec" rows="5" required placeholder="例如：SS304 编织网，100 目，0.10mm 丝径，1.0m × 30m 卷，数量 500 m²，CIF 汉堡港"
+          class="w-full border border-theme rounded-lg px-3 py-2"></textarea>
+        <p class="mt-2 text-xs text-theme-muted">
+          请尽量包含：产品类型、目数/孔径、丝径、卷/片尺寸、数量、目的地港口。规格不全也可以直接描述用途，我们会邮件协助确认。
+        </p>
       </div>
       <button type="submit" class="w-full accent-bg hover:accent-bg text-white font-semibold py-3 rounded-lg transition-colors">发送给匹配的工厂</button>
       <p class="text-xs text-theme-muted">提交即表示您同意我们的<a href="/zh/terms/" class="underline">使用条款</a>和<a href="/zh/privacy/" class="underline">隐私政策</a>。我们从不出售买家数据。</p>
@@ -113,12 +115,8 @@ const categoryToProduct: Record<string, string> = {
       if (subject) subject.value = subject.value + " — " + name;
       var label = data.categories[params.get("category") || ""];
       if (label) {
-        var sel = document.getElementById("product");
-        if (sel) {
-          for (var i = 0; i < sel.options.length; i++) {
-            if (sel.options[i].text === label) { sel.selectedIndex = i; break; }
-          }
-        }
+        var pi = document.getElementById("product-input");
+        if (pi) pi.value = label;
       }
     })();
   </script>
