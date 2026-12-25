@@ -2,18 +2,16 @@
 /**
  * Measurement tags for the site.
  *
- * Clarity's public id is kept statically in this component so a production
- * build can load it even when site settings are unavailable. Optional gtm,
- * cloudflare and plausible tags still come from lib/site-config.json only
- * when present there.
+ * Production ids are baked into this component as static fallbacks so tags
+ * resolve even when site settings are missing. Optional values from
+ * lib/site-config.json are read opportunistically and never required.
  *
- * Renders no visible markup: the vendor <script> elements (plus the
- * bootstrap lines a vendor requires before its script runs), and only on a
- * production build (`astro build`, where import.meta.env.PROD is true),
- * plus the site_events client helper, emitted whenever the config carries
- * siteEvents settings so preview and production both report visits.
+ * Renders no visible markup: the existing GA4/Clarity bootstrap, one
+ * production-only consent-gated client loader for GTM, Cloudflare Insights and
+ * Plausible, plus the site_events client helper emitted whenever the config
+ * carries siteEvents settings so preview and production both report visits.
  */
-import siteConfig from "../../lib/site-config.json";
+import siteConfig from '../../lib/site-config.json';
 
 interface AnalyticsTags {
   ga4?: string;
@@ -28,58 +26,188 @@ interface AnalyticsTags {
   };
 }
 
-// Public Clarity id baked into production code; never fetched from an API/DB.
+interface RuntimePrivacy {
+  analytics?: string;
+}
+
+// Public production ids baked into source; never fetched from an API/DB.
 const analyticsTags: AnalyticsTags = {
-  clarity: "zv9f9oz46u",
+  ga4: 'G-RSYRN427KH',
+  clarity: 'zv9f9oz46u',
+  gtm: 'GTM-MKCNMJ2T',
+  cloudflare: 'a49ab489910f410f917ac47fff5a8388',
+  plausible: {
+    src: 'https://plausible.shipsolo.io/js/script.js',
+    domain: 'meshcalculator.com',
+  },
 };
 
-const configAnalyticsTags: AnalyticsTags = (siteConfig as { analyticsTags?: AnalyticsTags }).analyticsTags ?? {};
+const configAnalyticsTags: AnalyticsTags =
+  (siteConfig as { analyticsTags?: AnalyticsTags }).analyticsTags ?? {};
 
-// Static clarity id wins; optional gtm/cloudflare/plausible tags are read only
-// when lib/site-config.json supplies them.
+// Static ids win; optional siteEvents settings still come from
+// lib/site-config.json when present.
 const tags: AnalyticsTags = {
   ...configAnalyticsTags,
   ...analyticsTags,
+  siteEvents: configAnalyticsTags.siteEvents ?? analyticsTags.siteEvents,
 };
 
 const isProduction = import.meta.env.PROD;
+const measurementMode =
+  (siteConfig as { runtimePrivacy?: RuntimePrivacy }).runtimePrivacy?.analytics ?? 'aggregate';
+const analyticsDisabled = measurementMode === 'none';
+// Aggregate mode (the platform default) sends anonymous counts without a
+// consent state; session mode waits for the consent control's event.
+const requiresConsent = measurementMode === 'session';
 
+// GA4 fallback. The layout already bootstraps G-RSYRN427KH before this
+// component in production; the guards below make that initialization happen
+// exactly once even if the layout's tag is changed or settings are unavailable.
 const ga4Bootstrap = tags.ga4
   ? [
-      "window.dataLayer = window.dataLayer || [];",
-      "window.gtag = function () { window.dataLayer.push(arguments); };",
-      'window.gtag("js", new Date());',
-      `window.gtag("config", ${JSON.stringify(tags.ga4)});`,
-    ].join("\n")
-  : "";
+      `(function () {`,
+      `  var id = ${JSON.stringify(tags.ga4)};`,
+      `  if (!id) return;`,
+      `  if (window.__mcGaLoaded || window.__mcGaInitialized || window.__mcGaReady) return;`,
+      `  var scripts = document.getElementsByTagName('script');`,
+      `  for (var i = 0; i < scripts.length; i++) {`,
+      `    if (scripts[i].src && scripts[i].src.indexOf('googletagmanager.com/gtag/js') !== -1) return;`,
+      `  }`,
+      `  window.__mcGaInitialized = true;`,
+      `  window.dataLayer = window.dataLayer || [];`,
+      `  window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };`,
+      `  window.gtag('js', new Date());`,
+      `  window.gtag('config', id);`,
+      `  var script = document.createElement('script');`,
+      `  script.async = true;`,
+      `  script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);`,
+      `  script.setAttribute('data-mc-ga4', id);`,
+      `  (document.head || document.documentElement).appendChild(script);`,
+      `})();`,
+    ].join('\n')
+  : '';
 
 const clarityLoader = tags.clarity
   ? [
-      "(function () {",
+      `(function () {`,
       `  var id = ${JSON.stringify(tags.clarity)};`,
       `  var src = ${JSON.stringify(`https://www.clarity.ms/tag/${tags.clarity}`)};`,
-      "  if (!id || !src) return;",
-      "  if (window.__mcClarityLoaded) return;",
-      "  if (document.querySelector('script[data-mc-clarity=\"' + id + '\"]')) return;",
-      "  window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };",
-      "  window.__mcClarityLoaded = true;",
-      "  var script = document.createElement(\"script\");",
-      "  script.async = true;",
-      "  script.src = src;",
-      "  script.setAttribute(\"data-mc-clarity\", id);",
-      "  (document.head || document.documentElement).appendChild(script);",
-      "})();",
-    ].join("\n")
-  : "";
+      `  if (!id || !src) return;`,
+      `  if (window.__mcClarityLoaded) return;`,
+      `  var scripts = document.getElementsByTagName('script');`,
+      `  for (var i = 0; i < scripts.length; i++) {`,
+      `    if (scripts[i].getAttribute('data-mc-clarity') === id) return;`,
+      `  }`,
+      `  window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };`,
+      `  window.__mcClarityLoaded = true;`,
+      `  var script = document.createElement('script');`,
+      `  script.async = true;`,
+      `  script.src = src;`,
+      `  script.setAttribute('data-mc-clarity', id);`,
+      `  (document.head || document.documentElement).appendChild(script);`,
+      `})();`,
+    ].join('\n')
+  : '';
 
-const gtmBootstrap = tags.gtm
-  ? [
-      "window.dataLayer = window.dataLayer || [];",
-      'window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });',
-    ].join("\n")
-  : "";
+const measurementConfig = {
+  gtm: tags.gtm ?? '',
+  cloudflare: tags.cloudflare ?? '',
+  plausible: {
+    src: tags.plausible?.src ?? '',
+    domain: tags.plausible?.domain ?? '',
+  },
+  requiresConsent,
+};
 
-const cloudflareBeacon = tags.cloudflare ? JSON.stringify({ token: tags.cloudflare }) : "";
+const measurementLoader =
+  isProduction && !analyticsDisabled && (measurementConfig.gtm || measurementConfig.cloudflare || measurementConfig.plausible.src)
+    ? [
+        `(function () {`,
+        `  var cfg = ${JSON.stringify(measurementConfig)};`,
+        `  if (!cfg) return;`,
+        `  if (!cfg.gtm && !cfg.cloudflare && !(cfg.plausible && cfg.plausible.src)) return;`,
+        `  var consentGranted = cfg.requiresConsent !== true;`,
+        `  var gtmLoaded = false;`,
+        `  var cloudflareLoaded = false;`,
+        `  var plausibleLoaded = false;`,
+        ``,
+        `  function findScript(marker, srcPart) {`,
+        `    var scripts = document.getElementsByTagName('script');`,
+        `    for (var i = 0; i < scripts.length; i++) {`,
+        `      var s = scripts[i];`,
+        `      if (marker && s.getAttribute(marker)) return true;`,
+        `      if (srcPart && s.src && s.src.indexOf(srcPart) !== -1) return true;`,
+        `    }`,
+        `    return false;`,
+        `  }`,
+        ``,
+        `  function hasConsent() {`,
+        `    if (window.__shipsiteAnalyticsConsent === false) return false;`,
+        `    if (window.__shipsiteAnalyticsConsent === true) return true;`,
+        `    return consentGranted;`,
+        `  }`,
+        ``,
+        `  function loadGtm() {`,
+        `    if (!cfg.gtm || gtmLoaded || window.__mcGtmLoaded) return;`,
+        `    if (findScript('data-mc-gtm', 'googletagmanager.com/gtm.js')) { gtmLoaded = true; return; }`,
+        `    gtmLoaded = true;`,
+        `    window.__mcGtmLoaded = true;`,
+        `    window.dataLayer = window.dataLayer || [];`,
+        `    window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });`,
+        `    var script = document.createElement('script');`,
+        `    script.async = true;`,
+        `    script.src = 'https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(cfg.gtm);`,
+        `    script.setAttribute('data-mc-gtm', cfg.gtm);`,
+        `    (document.head || document.documentElement).appendChild(script);`,
+        `  }`,
+        ``,
+        `  function loadCloudflare() {`,
+        `    if (!cfg.cloudflare || cloudflareLoaded || window.__mcCloudflareLoaded) return;`,
+        `    if (findScript('data-mc-cloudflare', 'static.cloudflareinsights.com/beacon.min.js')) { cloudflareLoaded = true; return; }`,
+        `    cloudflareLoaded = true;`,
+        `    window.__mcCloudflareLoaded = true;`,
+        `    var script = document.createElement('script');`,
+        `    script.async = true;`,
+        `    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';`,
+        `    script.setAttribute('data-cf-beacon', JSON.stringify({ token: cfg.cloudflare }));`,
+        `    script.setAttribute('data-mc-cloudflare', cfg.cloudflare);`,
+        `    (document.head || document.documentElement).appendChild(script);`,
+        `  }`,
+        ``,
+        `  function loadPlausible() {`,
+        `    var plausible = cfg.plausible || {};`,
+        `    if (!plausible.src || plausibleLoaded || window.__mcPlausibleLoaded) return;`,
+        `    if (findScript('data-mc-plausible', 'plausible')) { plausibleLoaded = true; return; }`,
+        `    plausibleLoaded = true;`,
+        `    window.__mcPlausibleLoaded = true;`,
+        `    var script = document.createElement('script');`,
+        `    script.async = true;`,
+        `    script.defer = true;`,
+        `    script.src = plausible.src;`,
+        `    script.setAttribute('data-domain', plausible.domain || '');`,
+        `    script.setAttribute('data-mc-plausible', plausible.domain || '1');`,
+        `    (document.head || document.documentElement).appendChild(script);`,
+        `  }`,
+        ``,
+        `  function injectMeasurementTags() {`,
+        `    if (!hasConsent()) return;`,
+        `    loadGtm();`,
+        `    loadCloudflare();`,
+        `    loadPlausible();`,
+        `  }`,
+        ``,
+        `  window.addEventListener('shipsite:analytics-consent', function (event) {`,
+        `    var granted = !!(event && event.detail === true);`,
+        `    window.__shipsiteAnalyticsConsent = granted;`,
+        `    consentGranted = granted;`,
+        `    if (granted) injectMeasurementTags();`,
+        `  });`,
+        ``,
+        `  if (hasConsent()) injectMeasurementTags();`,
+        `})();`,
+      ].join('\n')
+    : '';
 
 // One client helper for the site's own events. It reads the site_events
 // settings (endpoint; table/idPrefix belong to the Worker) from
@@ -89,116 +217,102 @@ const cloudflareBeacon = tags.cloudflare ? JSON.stringify({ token: tags.cloudfla
 // config carries no siteEvents settings.
 const siteEventsBootstrap = tags.siteEvents?.endpoint
   ? [
-      "(function () {",
+      `(function () {`,
       `  var cfg = ${JSON.stringify(tags.siteEvents)};`,
-      "  if (!cfg || !cfg.endpoint) return;",
-      "  if (window.siteEvents && typeof window.siteEvents.track === 'function') return;",
-      "",
-      "  // One delivery path for every event: sendBeacon when the browser has it,",
-      "  // a keepalive fetch otherwise. Never throws, never blocks rendering.",
-      "  function deliver(body) {",
-      "    try {",
-      "      if (navigator && typeof navigator.sendBeacon === 'function') {",
-      "        var blob = new Blob([body], { type: 'application/json' });",
-      "        if (navigator.sendBeacon(cfg.endpoint, blob)) return;",
-      "      }",
-      "    } catch (e) { /* fall through to fetch */ }",
-      "    try {",
-      "      var request = fetch(cfg.endpoint, {",
-      "        method: 'POST',",
-      "        headers: { 'Content-Type': 'application/json' },",
-      "        body: body,",
-      "        keepalive: true",
-      "      });",
-      "      if (request && typeof request.then === 'function') {",
-      "        request.then(function (response) {",
-      "          try { if (response && response.body) response.body.cancel(); } catch (e) {}",
-      "        }).catch(function () {});",
-      "      }",
-      "    } catch (e) { /* analytics must never break the page */ }",
-      "  }",
-      "",
-      "  // The site's one event helper: one call, one request, never a throw.",
-      "  function track(name, props) {",
-      "    try {",
-      "      if (!name) return;",
-      "      var body = JSON.stringify({",
-      "        name: String(name),",
-      "        path: location.pathname,",
-      "        props: (props && typeof props === 'object' && !Array.isArray(props)) ? props : {}",
-      "      });",
-      "      deliver(body);",
-      "    } catch (e) { /* analytics must never break the page */ }",
-      "  }",
-      "",
-      "  window.siteEvents = { track: track };",
-      "  // Legacy name kept so the layout's key-event wiring reaches the same",
-      "  // single helper, and so a re-run of this block stays a no-op.",
-      "  if (typeof window.mcSiteEvent !== 'function') window.mcSiteEvent = track;",
-      "  function pageViewProps() {",
-      "    var props = {};",
-      "    try {",
-      "      var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || null;",
-      "      var referrer = document.referrer || '';",
-      "      var referrerHost = '';",
-      "      try { referrerHost = referrer ? new URL(referrer).hostname : ''; } catch (e) { referrerHost = ''; }",
-      "      var entrance = !referrerHost || referrerHost !== location.hostname;",
-      "      if (nav && nav.type === 'reload') entrance = false;",
-      "      if (entrance) {",
-      "        props.entrance = true;",
-      "        if (referrerHost) props.referrer = referrerHost;",
-      "        try {",
-      "          var utm = new URLSearchParams(location.search).get('utm_source');",
-      "          if (utm) props.utm_source = utm;",
-      "        } catch (e) {}",
-      "      }",
-      "    } catch (e) {}",
-      "    return props;",
-      "  }",
-      "  var sentPageView = false;",
-      "  function sendPageView() {",
-      "    if (sentPageView) return;",
-      "    sentPageView = true;",
-      "    var props = {};",
-      "    try { props = pageViewProps(); } catch (e) { props = {}; }",
-      "    track('page_view', props);",
-      "  }",
-      "  if (document.readyState === 'loading') {",
-      "    document.addEventListener('DOMContentLoaded', sendPageView, { once: true });",
-      "  } else {",
-      "    sendPageView();",
-      "  }",
-      "})();",
-    ].join("\n")
-  : "";
+      `  if (!cfg || !cfg.endpoint) return;`,
+      `  if (window.siteEvents && typeof window.siteEvents.track === 'function') return;`,
+      ``,
+      `  // One delivery path for every event: sendBeacon when the browser has it,`,
+      `  // a keepalive fetch otherwise. Never throws, never blocks rendering.`,
+      `  function deliver(body) {`,
+      `    try {`,
+      `      if (navigator && typeof navigator.sendBeacon === 'function') {`,
+      `        var blob = new Blob([body], { type: 'application/json' });`,
+      `        if (navigator.sendBeacon(cfg.endpoint, blob)) return;`,
+      `      }`,
+      `    } catch (e) { /* fall through to fetch */ }`,
+      `    try {`,
+      `      var request = fetch(cfg.endpoint, {`,
+      `        method: 'POST',`,
+      `        headers: { 'Content-Type': 'application/json' },`,
+      `        body: body,`,
+      `        keepalive: true`,
+      `      });`,
+      `      if (request && typeof request.then === 'function') {`,
+      `        request.then(function (response) {`,
+      `          try { if (response && response.body) response.body.cancel(); } catch (e) {}`,
+      `        }).catch(function () {});`,
+      `      }`,
+      `    } catch (e) { /* analytics must never break the page */ }`,
+      `  }`,
+      ``,
+      `  // The site's one event helper: one call, one request, never a throw.`,
+      `  function track(name, props) {`,
+      `    try {`,
+      `      if (!name) return;`,
+      `      var body = JSON.stringify({`,
+      `        name: String(name),`,
+      `        path: location.pathname,`,
+      `        props: (props && typeof props === 'object' && !Array.isArray(props)) ? props : {}`,
+      `      });`,
+      `      deliver(body);`,
+      `    } catch (e) { /* analytics must never break the page */ }`,
+      `  }`,
+      ``,
+      `  window.siteEvents = { track: track };`,
+      `  // Legacy name kept so the layout's key-event wiring reaches the same`,
+      `  // single helper, and so a re-run of this block stays a no-op.`,
+      `  if (typeof window.mcSiteEvent !== 'function') window.mcSiteEvent = track;`,
+      `  function pageViewProps() {`,
+      `    var props = {};`,
+      `    try {`,
+      `      var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || null;`,
+      `      var referrer = document.referrer || '';`,
+      `      var referrerHost = '';`,
+      `      try { referrerHost = referrer ? new URL(referrer).hostname : ''; } catch (e) { referrerHost = ''; }`,
+      `      var entrance = !referrerHost || referrerHost !== location.hostname;`,
+      `      if (nav && nav.type === 'reload') entrance = false;`,
+      `      if (entrance) {`,
+      `        props.entrance = true;`,
+      `        if (referrerHost) props.referrer = referrerHost;`,
+      `        try {`,
+      `          var utm = new URLSearchParams(location.search).get('utm_source');`,
+      `          if (utm) props.utm_source = utm;`,
+      `        } catch (e) {}`,
+      `      }`,
+      `    } catch (e) {}`,
+      `    return props;`,
+      `  }`,
+      `  var sentPageView = false;`,
+      `  function sendPageView() {`,
+      `    if (sentPageView) return;`,
+      `    sentPageView = true;`,
+      `    var props = {};`,
+      `    try { props = pageViewProps(); } catch (e) { props = {}; }`,
+      `    track('page_view', props);`,
+      `  }`,
+      `  if (document.readyState === 'loading') {`,
+      `    document.addEventListener('DOMContentLoaded', sendPageView, { once: true });`,
+      `  } else {`,
+      `    sendPageView();`,
+      `  }`,
+      `})();`,
+    ].join('\n')
+  : '';
 ---
 
 {isProduction && tags.ga4 && (
-  <Fragment>
-    <script is:inline set:html={ga4Bootstrap}></script>
-    <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${tags.ga4}`}></script>
-  </Fragment>
+  <script is:inline set:html={ga4Bootstrap}></script>
 )}
 
 {isProduction && tags.clarity && (
   <script is:inline set:html={clarityLoader}></script>
 )}
 
-{isProduction && tags.gtm && (
-  <Fragment>
-    <script is:inline set:html={gtmBootstrap}></script>
-    <script is:inline async src={`https://www.googletagmanager.com/gtm.js?id=${tags.gtm}`}></script>
-  </Fragment>
-)}
-
-{isProduction && tags.cloudflare && (
-  <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={cloudflareBeacon}></script>
-)}
-
-{isProduction && tags.plausible?.src && (
-  <script is:inline defer src={tags.plausible.src} data-domain={tags.plausible.domain ?? ""}></script>
+{measurementLoader && (
+  <script is:inline set:html={measurementLoader}></script>
 )}
 
 {siteEventsBootstrap && (
   <script is:inline set:html={siteEventsBootstrap}></script>
- )}
+)}
