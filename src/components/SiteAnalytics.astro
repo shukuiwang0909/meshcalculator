@@ -2,10 +2,10 @@
 /**
  * Measurement tags for the site.
  *
- * Clarity's public id is kept statically in this component so a production
- * build can load it even when site settings are unavailable. Optional gtm,
- * cloudflare and plausible tags still come from lib/site-config.json only
- * when present there.
+ * Public measurement ids (Clarity, GTM, Cloudflare, Plausible) are kept
+ * statically in this component so a production build can load them even when
+ * site settings are unavailable; lib/site-config.json values, when present,
+ * take precedence and are never overwritten.
  *
  * Renders no visible markup: the vendor <script> elements (plus the
  * bootstrap lines a vendor requires before its script runs), and only on a
@@ -28,18 +28,32 @@ interface AnalyticsTags {
   };
 }
 
-// Public Clarity id baked into production code; never fetched from an API/DB.
+// Public measurement ids baked into production code; never fetched from an API
+// or database, so production keeps loading them when settings are unavailable.
 const analyticsTags: AnalyticsTags = {
   clarity: "zv9f9oz46u",
+  gtm: "GTM-MKCNMJ2T",
+  cloudflare: "a49ab489910f410f917ac47fff5a8388",
+  plausible: {
+    src: "https://plausible.shipsolo.io/js/script.js",
+    domain: "meshcalculator.com",
+  },
 };
 
 const configAnalyticsTags: AnalyticsTags = (siteConfig as { analyticsTags?: AnalyticsTags }).analyticsTags ?? {};
 
-// Static clarity id wins; optional gtm/cloudflare/plausible tags are read only
-// when lib/site-config.json supplies them.
+// Existing lib/site-config.json values win; the static constants above only
+// fill in any id the config does not supply.
 const tags: AnalyticsTags = {
-  ...configAnalyticsTags,
-  ...analyticsTags,
+  ga4: configAnalyticsTags.ga4 ?? analyticsTags.ga4,
+  clarity: configAnalyticsTags.clarity ?? analyticsTags.clarity,
+  gtm: configAnalyticsTags.gtm ?? analyticsTags.gtm,
+  cloudflare: configAnalyticsTags.cloudflare ?? analyticsTags.cloudflare,
+  plausible: {
+    src: configAnalyticsTags.plausible?.src ?? analyticsTags.plausible?.src,
+    domain: configAnalyticsTags.plausible?.domain ?? analyticsTags.plausible?.domain,
+  },
+  siteEvents: configAnalyticsTags.siteEvents,
 };
 
 const isProduction = import.meta.env.PROD;
@@ -72,14 +86,55 @@ const clarityLoader = tags.clarity
     ].join("\n")
   : "";
 
-const gtmBootstrap = tags.gtm
+const gtmId = tags.gtm ?? "";
+const cloudflareToken = tags.cloudflare ?? "";
+const plausibleSrc = tags.plausible?.src ?? "";
+const plausibleDomain = tags.plausible?.domain ?? "";
+const hasVendorLoaders = Boolean(gtmId || cloudflareToken || plausibleSrc);
+
+// Production-only loaders for the missing vendors. Every script node is built
+// with document.createElement and appended at most once, so no inline
+// <script src> tags are emitted for GTM, Cloudflare or Plausible.
+const vendorLoader = hasVendorLoaders
   ? [
-      "window.dataLayer = window.dataLayer || [];",
-      'window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });',
+      "(function () {",
+      `  var gtmId = ${JSON.stringify(gtmId)};`,
+      `  var cfToken = ${JSON.stringify(cloudflareToken)};`,
+      `  var plausibleSrc = ${JSON.stringify(plausibleSrc)};`,
+      `  var plausibleDomain = ${JSON.stringify(plausibleDomain)};`,
+      "  var doc = document;",
+      "  var head = doc.head || doc.documentElement;",
+      "  if (!head) return;",
+      "  function appendScript(src, attrs, flag, selector) {",
+      "    if (!src || window[flag]) return;",
+      "    if (selector && doc.querySelector(selector)) { window[flag] = true; return; }",
+      "    var script = doc.createElement(\"script\");",
+      "    script.async = true;",
+      "    script.src = src;",
+      "    if (attrs) {",
+      "      for (var key in attrs) {",
+      "        if (Object.prototype.hasOwnProperty.call(attrs, key)) script.setAttribute(key, attrs[key]);",
+      "      }",
+      "    }",
+      "    window[flag] = true;",
+      "    head.appendChild(script);",
+      "  }",
+      "  if (gtmId && !window.__mcGtmLoaded && !doc.querySelector('script[data-mc-gtm]')) {",
+      "    if (!window.dataLayer) window.dataLayer = [];",
+      "    window.dataLayer.push({ \"gtm.start\": Date.now(), event: \"gtm.js\" });",
+      "    appendScript(\"https://www.googletagmanager.com/gtm.js?id=\" + encodeURIComponent(gtmId), { \"data-mc-gtm\": gtmId }, \"__mcGtmLoaded\", 'script[data-mc-gtm]');",
+      "  }",
+      "  if (cfToken && !window.__mcCloudflareLoaded && !doc.querySelector('script[data-mc-cloudflare]')) {",
+      "    appendScript(\"https://static.cloudflareinsights.com/beacon.min.js\", { \"data-cf-beacon\": JSON.stringify({ token: cfToken }), \"data-mc-cloudflare\": \"1\" }, \"__mcCloudflareLoaded\", 'script[data-mc-cloudflare]');",
+      "  }",
+      "  if (plausibleSrc && !window.__mcPlausibleLoaded && !doc.querySelector('script[data-mc-plausible]')) {",
+      "    var pAttrs = { \"data-mc-plausible\": \"1\" };",
+      "    if (plausibleDomain) pAttrs[\"data-domain\"] = plausibleDomain;",
+      "    appendScript(plausibleSrc, pAttrs, \"__mcPlausibleLoaded\", 'script[data-mc-plausible]');",
+      "  }",
+      "})();",
     ].join("\n")
   : "";
-
-const cloudflareBeacon = tags.cloudflare ? JSON.stringify({ token: tags.cloudflare }) : "";
 
 // One client helper for the site's own events. It reads the site_events
 // settings (endpoint; table/idPrefix belong to the Worker) from
@@ -184,19 +239,8 @@ const siteEventsBootstrap = tags.siteEvents?.endpoint
   <script is:inline set:html={clarityLoader}></script>
 )}
 
-{isProduction && tags.gtm && (
-  <Fragment>
-    <script is:inline set:html={gtmBootstrap}></script>
-    <script is:inline async src={`https://www.googletagmanager.com/gtm.js?id=${tags.gtm}`}></script>
-  </Fragment>
-)}
-
-{isProduction && tags.cloudflare && (
-  <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={cloudflareBeacon}></script>
-)}
-
-{isProduction && tags.plausible?.src && (
-  <script is:inline defer src={tags.plausible.src} data-domain={tags.plausible.domain ?? ""}></script>
+{isProduction && hasVendorLoaders && (
+  <script is:inline set:html={vendorLoader}></script>
 )}
 
 {siteEventsBootstrap && (
