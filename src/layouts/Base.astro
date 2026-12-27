@@ -158,6 +158,8 @@ const navLinks = [
   { href: lang === "zh" ? "/zh/factories/" : "/factories/", label: lang === "zh" ? "工厂目录" : "Factories" },
   { href: lang === "zh" ? "/zh/anping-wire-mesh/" : "/anping-wire-mesh/", label: lang === "zh" ? "为何选安平" : "Why Anping" },
   { href: lang === "zh" ? "/zh/blog/" : "/blog/", label: lang === "zh" ? "博客" : "Blog" },
+  // English-only guide: EN and ZH pages both link to the English route
+  { href: "/guides/wire-for-food-processing/", label: lang === "zh" ? "食品加工用丝网" : en.nav.foodProcessing },
 ];
 
 // Flat list used only by mobile menu (tools first, then standalone)
