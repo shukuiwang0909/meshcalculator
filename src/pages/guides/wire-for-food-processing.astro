@@ -1,0 +1,294 @@
+---
+import Base from '../../layouts/Base.astro';
+import FaqJsonLd from '../../components/FaqJsonLd.astro';
+
+const title = `Wire for Food Processing: Stainless Steel Mesh Selection Guide | MeshCalculator`;
+const description = `Wire for food processing guide: choose 304 or 316 stainless steel mesh, convert mesh count to aperture in micron and mm, size wire diameter, finish and food-contact compliance considerations, with a worked table and FAQ.`;
+
+// Primary references for nominal test-sieve openings: ASTM E11-22 (Standard Specification for Woven Wire Test Sieve Cloth and Test Sieves) and ISO 3310-1:2016 (Test sieves - Technical requirements and testing - Part 1: Test sieves of metal wire cloth).
+// Geometry: pitch (mm) = 25.4 / mesh count; clear aperture (mm) = pitch - wire diameter (mm); aperture (micron) = aperture (mm) x 1,000; open area (%) = (aperture / pitch)^2 x 100.
+const specs: { mesh: number; wire: number }[] = [
+  { mesh: 2, wire: 1.8 },
+  { mesh: 4, wire: 1.2 },
+  { mesh: 8, wire: 0.7 },
+  { mesh: 12, wire: 0.5 },
+  { mesh: 20, wire: 0.4 },
+  { mesh: 40, wire: 0.25 },
+  { mesh: 60, wire: 0.19 },
+  { mesh: 80, wire: 0.14 },
+  { mesh: 100, wire: 0.1 },
+  { mesh: 150, wire: 0.07 },
+  { mesh: 200, wire: 0.05 },
+  { mesh: 325, wire: 0.035 },
+  { mesh: 400, wire: 0.03 },
+  { mesh: 500, wire: 0.025 },
+];
+
+type Row = { mesh: number; wire: string; pitch: string; micron: string; mm: string; openArea: string };
+const rows: Row[] = specs.flatMap(({ mesh, wire }): Row[] => {
+  if (!Number.isFinite(mesh) || mesh <= 0 || !Number.isFinite(wire) || wire < 0) return [];
+  const pitch = 25.4 / mesh;
+  const apertureMm = pitch - wire;
+  if (!Number.isFinite(apertureMm) || apertureMm <= 0) return [];
+  const openArea = Math.pow(apertureMm / pitch, 2) * 100;
+  return [{
+    mesh,
+    wire: wire.toFixed(3),
+    pitch: pitch.toFixed(3),
+    micron: Math.round(apertureMm * 1000).toLocaleString('en-US'),
+    mm: apertureMm.toFixed(3),
+    openArea: openArea.toFixed(1),
+  }];
+});
+
+const faqs = [
+  {
+    question: `What wire mesh is used for food processing?`,
+    answer: `Most food-processing filtration, grading and screening uses austenitic stainless steel wire mesh: 304 for dry powders and neutral, low-chloride service, and 316 or 316L for chloride-bearing products, acidic washdown and aggressive sanitation. Mesh count and wire diameter are chosen from the required aperture, and the surface is normally pickled and passivated after fabrication and may be electropolished for cleanability. Confirm the exact grade, finish and food-contact documentation with your mesh supplier for the product and cleaning chemistry.`,
+  },
+  {
+    question: `Should I choose 304 or 316 stainless steel wire for food processing?`,
+    answer: `Choose 304 for dry goods such as flour and sugar, neutral beverages and low-chloride washdown. Choose 316 or 316L when the process includes chlorides or acids such as dairy and cheese brines, seafood, pickled or marinated products, chlorinated or acidic CIP, or coastal humid air, and choose 316L when the mesh is welded or formed into assemblies. 316 contains 2 to 3 percent molybdenum for pitting resistance; 316L also has low carbon to limit carbide precipitation at welds.`,
+  },
+  {
+    question: `How do I convert mesh count to aperture in micron and mm?`,
+    answer: `Mesh count is openings per linear inch. Pitch in mm = 25.4 divided by mesh count; clear aperture in mm = 25.4 divided by mesh count minus wire diameter in mm; aperture in micron = aperture in mm multiplied by 1,000. Example: 100 mesh with 0.100 mm wire gives pitch 0.254 mm, aperture 0.154 mm = 154 micron. Mesh count alone does not define aperture; you must know or specify the wire diameter.`,
+  },
+  {
+    question: `How do I choose mesh for food filtration, grading or screening?`,
+    answer: `Start from the particle or cut point you need to retain or pass, then select a mesh whose clear aperture is appropriate for that particle size. For general filtration and grading, plain weave is common; twill weave gives finer apertures and better stability; dutch weave is used for very fine absolute filtration. For dry grading and screening, allow for near-size particles and blinding, and confirm aperture tolerance, wire diameter, weave and grade in writing. If a specification calls for an ASTM E11 or ISO 3310-1 test sieve, use the nominal sieve opening; for woven production cloth, calculate from mesh count and wire diameter.`,
+  },
+  {
+    question: `What surface finish should food-contact wire mesh have?`,
+    answer: `Mill finish is the as-woven surface and may be adequate only where the application allows it. Food-contact service commonly specifies pickled and passivated mesh after cutting or welding, polished surfaces, or electropolishing; a roughness of Ra 0.8 micron or finer is often quoted for hygienic food-contact surfaces, but the requirement depends on equipment design and customer specification, so confirm it with your supplier. Passivation removes free iron and restores the chromium oxide layer; electropolishing improves cleanability and reduces particle adhesion.`,
+  },
+  {
+    question: `Is stainless steel wire mesh FDA approved, and what compliance documents should I request?`,
+    answer: `There is no blanket FDA approval of a wire mesh product. Food-contact compliance depends on the market, application and equipment design. Buyers commonly request an EN 10204 3.1 mill certificate showing chemistry, a Declaration of Compliance for the relevant food-contact framework such as EU Regulation 1935/2004, and food-contact or migration test data where required. EU Regulation 10/2011 applies to plastic materials and articles and is relevant to coatings or plastic components, while NSF/ANSI 51-style requirements may apply to food equipment materials. Treat these as considerations to confirm with your supplier and auditor; this guide does not certify any product.`,
+  },
+  {
+    question: `How does wire diameter affect open area and flow?`,
+    answer: `At the same mesh count, a thicker wire reduces the clear aperture and the open area, restricting flow and increasing pressure drop. A thinner wire increases aperture and open area for better flow, but may reduce mechanical strength and durability. For square plain weave, open area percentage = (aperture divided by pitch) squared times 100, where pitch = 25.4 divided by mesh count. Thicker wire also changes surface and cleaning behavior; specify wire diameter with tolerance and check the resulting weight for handling and freight.`,
+  },
+];
+---
+
+<Base title={title} description={description}>
+  <section class='max-w-4xl mx-auto px-4 py-12'>
+    <p class='text-sm font-semibold text-theme-muted uppercase tracking-wide'>Food-processing guide</p>
+    <h1 class='mt-2 text-3xl md:text-4xl font-bold text-theme-primary'>Wire for Food Processing: Stainless Steel Mesh Selection Guide</h1>
+    <p class='mt-3 text-lg text-theme-secondary'>
+      Direct answer: for food-processing filtration, grading and screening, use austenitic stainless steel wire mesh — 304 for dry or neutral low-chloride duties, and 316 or 316L where chlorides, acids or aggressive sanitation are present. Specify the mesh by clear aperture in micron or mm as well as by mesh count and wire diameter, because mesh count alone does not fix the opening.
+    </p>
+    <div class='mt-6 bg-theme-card border border-theme rounded-xl p-6'>
+      <h2 class='text-xl font-bold text-theme-primary'>Direct answers at a glance</h2>
+      <ul class='mt-3 list-disc pl-5 space-y-2 text-theme-secondary'>
+        <li><strong class='text-theme-primary'>Alloy:</strong> 304 for dry powders and neutral, low-chloride service; 316 for chloride or acid exposure; 316L when the mesh is welded or formed into assemblies.</li>
+        <li><strong class='text-theme-primary'>Mesh count vs aperture:</strong> mesh count is openings per linear inch; clear aperture (mm) = 25.4 ÷ mesh count − wire diameter (mm), and aperture (micron) = mm × 1,000.</li>
+        <li><strong class='text-theme-primary'>Wire diameter:</strong> thicker wire reduces aperture and open area and raises pressure drop; thinner wire increases open area and flow but lowers mechanical strength.</li>
+        <li><strong class='text-theme-primary'>Finish:</strong> mill finish, polished, pickled and passivated, or electropolished; passivate after cutting or welding and specify roughness if your hygienic design requires it.</li>
+        <li><strong class='text-theme-primary'>Compliance:</strong> FDA food-contact framework, EU 1935/2004, EU 10/2011 for plastic coatings or components, and NSF/ANSI 51-style equipment requirements are considerations to confirm with your supplier; this page does not certify any product.</li>
+      </ul>
+      <p class='mt-4 text-sm text-theme-secondary'>
+        Check your specification with the <a href='/tools/mesh-count-conversion/' class='accent-text font-semibold'>mesh count conversion tool</a>, look up nominal openings in the <a href='/tools/micron-conversion-table/' class='accent-text font-semibold'>micron conversion table</a>, and estimate the order weight in the <a href='/tools/wire-mesh-weight-calculator/' class='accent-text font-semibold'>wire mesh weight calculator</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class='max-w-4xl mx-auto px-4 pb-12'>
+    <h2 class='text-2xl font-bold text-theme-primary'>304 vs 316 vs 316L stainless steel for food-processing wire</h2>
+    <p class='mt-3 text-theme-secondary'>
+      Stainless steel is the default wire for food processing because it resists corrosion, cleans down and rarely needs a coating. Choose the grade from the process chemistry, not from habit.
+    </p>
+    <div class='mt-4 overflow-x-auto'>
+      <table class='w-full text-sm border-collapse'>
+        <thead>
+          <tr>
+            <th class='text-left px-3 py-2 border border-theme bg-theme-tertiary text-theme-primary font-semibold'>Food-process condition</th>
+            <th class='text-left px-3 py-2 border border-theme bg-theme-tertiary text-theme-primary font-semibold'>Typical grade</th>
+            <th class='text-left px-3 py-2 border border-theme bg-theme-tertiary text-theme-primary font-semibold'>Why</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class='border-b border-theme'>
+            <td class='px-3 py-2 border border-theme text-theme-primary'>Dry powder grading: flour, sugar, spices</td>
+            <td class='px-3 py-2 border border-theme text-theme-secondary'>304</td>
+            <td class='px-3 py-2 border border-theme text-theme-secondary'>No chlorides; economical default. Confirm cleaning chemistry and finish.</td>
+          </tr>
+          <tr class='border-b border-theme'>
+            <td class='px-3 py-2 border border-theme text-theme-primary'>Neutral beverages and low-chloride washdown</td>
+            <td class='px-3 py-2 border border-theme text-theme-secondary'>304, or 316L with chlorinated or acidic CIP</td>
+            <td class='px-3 py-2 border border-theme text-theme-secondary'>Mild acidity with low chloride; aggressive clean-in-place changes the pitting risk.</td>
+          </tr>
+          <tr class='border-b border-theme'>
+            <td class='px-3 py-2 border border-theme text-theme-primary'>Dairy, cheese brine, whey</td>
+            <td class='px-3 py-2 border border-theme text-theme-secondary'>316 or 316L</td>
+            <td class='px-3 py-2 border border-theme text-theme-secondary'>Chloride-rich brines and sanitation chemicals pit 304 at welds and under deposits.</td>
+          </tr>
+          <tr class='border-b border-theme'>
+            <td class='px-3 py-2 border border-theme text-theme-primary'>Seafood, marinades, pickled products</td>
+            <td class='px-3 py-2 border border-theme text-theme-secondary'>316 or 316L</td>
+            <td class='px-3 py-2 border border-theme text-theme-secondary'>Sodium chloride and organic acids require molybdenum-bearing stainless steel.</td>
+          </tr>
+          <tr class='border-b border-theme'>
+            <td class='px-3 py-2 border border-theme text-theme-primary'>High-sanitation washdown</td>
+            <td class='px-3 py-2 border border-theme text-theme-secondary'>316L</td>
+            <td class='px-3 py-2 border border-theme text-theme-secondary'>Molybdenum plus low carbon for welded or formed screens exposed to aggressive washdown.</td>
+          </tr>
+          <tr>
+            <td class='px-3 py-2 border border-theme text-theme-primary'>Coastal humid air</td>
+            <td class='px-3 py-2 border border-theme text-theme-secondary'>316L</td>
+            <td class='px-3 py-2 border border-theme text-theme-secondary'>Salt air and concentrated chlorides under deposits attack 304 over time.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class='mt-3 text-theme-secondary'>
+      316 contains 2 to 3 percent molybdenum for chloride pitting resistance. 316L limits carbon to a maximum of 0.03 percent, compared with 0.08 percent for standard 316, which reduces carbide precipitation in weld heat-affected zones; specify 316L for welded or formed assemblies. Avoid 201 or 202 substitutes, request an EN 10204 3.1 mill certificate showing chemistry, and confirm the actual grade with your supplier before production.
+    </p>
+    <p class='mt-4 text-sm text-theme-secondary'>
+      Convert a proposed mesh count with the <a href='/tools/mesh-count-conversion/' class='accent-text font-semibold'>mesh count conversion tool</a>, check nominal reference values in the <a href='/tools/micron-conversion-table/' class='accent-text font-semibold'>micron conversion table</a>, and calculate order weight with the <a href='/tools/wire-mesh-weight-calculator/' class='accent-text font-semibold'>wire mesh weight calculator</a>.
+    </p>
+  </section>
+
+  <section class='max-w-4xl mx-auto px-4 pb-12'>
+    <h2 class='text-2xl font-bold text-theme-primary'>Mesh count vs aperture: micron and mm for food-processing wire</h2>
+    <p class='mt-3 text-theme-secondary'>
+      Mesh count is the number of openings per linear inch. It is not the wire diameter and it is not a direct micron rating. Use the formulas below and keep units explicit: wire diameter in mm, pitch and aperture in mm, aperture in micron where 1 mm = 1,000 micron, and open area in percent.
+    </p>
+    <div class='mt-3 bg-theme-tertiary border border-theme rounded-lg px-4 py-3 font-mono text-sm text-theme-primary'>
+      pitch (mm) = 25.4 ÷ mesh count<br />
+      clear aperture (mm) = pitch (mm) − wire diameter (mm)<br />
+      aperture (micron) = clear aperture (mm) × 1,000<br />
+      open area (%) = (clear aperture ÷ pitch)² × 100
+    </div>
+    <p class='mt-3 text-theme-secondary'>
+      Worked check for 100 mesh with 0.100 mm wire: pitch = 25.4 ÷ 100 = 0.254 mm; clear aperture = 0.254 − 0.100 = 0.154 mm = 154 micron. Recompute in inch units: 100 openings per inch is a 0.0100 inch pitch, and 0.0100 × 25.4 = 0.254 mm, which gives the same 0.154 mm aperture, or 0.00606 inch. Open area = (0.154 ÷ 0.254)² × 100 = 36.8 percent. A second check for 20 mesh with 0.400 mm wire: pitch = 25.4 ÷ 20 = 1.270 mm; aperture = 1.270 − 0.400 = 0.870 mm = 870 micron; open area = (0.870 ÷ 1.270)² × 100 = 46.9 percent.
+    </p>
+    <p class='mt-3 text-theme-secondary'>
+      Primary source and standards note: the calculation is the plain-weave geometry above. ASTM E11-22 (Standard Specification for Woven Wire Test Sieve Cloth and Test Sieves) and ISO 3310-1:2016 (Test sieves — Technical requirements and testing — Part 1: Test sieves of metal wire cloth) define nominal test-sieve openings. Use those nominal openings when a specification calls for an ASTM E11 or ISO 3310-1 test sieve; use the wire-diameter calculation for woven production cloth and confirm tolerances with the supplier. For example, a 100-mesh test sieve has a nominal ASTM E11 opening of 150 micron, while 100-mesh cloth made with 0.100 mm wire calculates to 154 micron.
+    </p>
+    <p class='mt-4 text-sm text-theme-secondary'>
+      Run any mesh count through the <a href='/tools/mesh-count-conversion/' class='accent-text font-semibold'>mesh count conversion tool</a>, compare nominal values in the <a href='/tools/micron-conversion-table/' class='accent-text font-semibold'>micron conversion table</a>, and convert the finished specification to kg/m² with the <a href='/tools/wire-mesh-weight-calculator/' class='accent-text font-semibold'>wire mesh weight calculator</a>.
+    </p>
+  </section>
+
+  <section class='max-w-4xl mx-auto px-4 pb-12'>
+    <h2 class='text-2xl font-bold text-theme-primary'>Worked mesh-count and aperture reference table</h2>
+    <p class='mt-3 text-theme-secondary'>
+      The typical wire diameters below match the reference values used in the site micron conversion table, so openings agree across the site. Every pitch, aperture and open-area cell is calculated in the page code from the stated mesh count and wire diameter using the formula above; no cell is hand-typed and no missing or unknown input is turned into a result.
+    </p>
+    <div class='mt-4 overflow-x-auto'>
+      <table class='w-full text-sm border-collapse'>
+        <thead>
+          <tr>
+            <th class='text-left px-3 py-2 border border-theme bg-theme-tertiary text-theme-primary font-semibold'>Mesh count (openings per inch)</th>
+            <th class='text-left px-3 py-2 border border-theme bg-theme-tertiary text-theme-primary font-semibold'>Typical wire diameter (mm)</th>
+            <th class='text-left px-3 py-2 border border-theme bg-theme-tertiary text-theme-primary font-semibold'>Pitch (mm)</th>
+            <th class='text-left px-3 py-2 border border-theme bg-theme-tertiary text-theme-primary font-semibold'>Clear aperture (micron)</th>
+            <th class='text-left px-3 py-2 border border-theme bg-theme-tertiary text-theme-primary font-semibold'>Clear aperture (mm)</th>
+            <th class='text-left px-3 py-2 border border-theme bg-theme-tertiary text-theme-primary font-semibold'>Open area (%)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr class='border-b border-theme'>
+              <td class='px-3 py-2 border border-theme text-theme-primary font-semibold'>{r.mesh}</td>
+              <td class='px-3 py-2 border border-theme text-theme-secondary'>{r.wire}</td>
+              <td class='px-3 py-2 border border-theme text-theme-secondary'>{r.pitch}</td>
+              <td class='px-3 py-2 border border-theme text-theme-secondary'>{r.micron}</td>
+              <td class='px-3 py-2 border border-theme text-theme-secondary'>{r.mm}</td>
+              <td class='px-3 py-2 border border-theme text-theme-secondary'>{r.openArea}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class='mt-3 text-sm text-theme-muted'>
+      These are plain-weave geometric values for the stated wire diameters, not ASTM E11 nominal sieve openings and not a manufacturing guarantee. Order by grade, weave, mesh count, wire diameter and tolerance, clear aperture in micron or mm with tolerance, finish, dimensions and edge treatment.
+    </p>
+    <p class='mt-4 text-sm text-theme-secondary'>
+      Verify each mesh row with the <a href='/tools/mesh-count-conversion/' class='accent-text font-semibold'>mesh count conversion tool</a>, cross-check nominal sieve values in the <a href='/tools/micron-conversion-table/' class='accent-text font-semibold'>micron conversion table</a>, and size the roll or sheet with the <a href='/tools/wire-mesh-weight-calculator/' class='accent-text font-semibold'>wire mesh weight calculator</a>.
+    </p>
+  </section>
+
+  <section class='max-w-4xl mx-auto px-4 pb-12'>
+    <h2 class='text-2xl font-bold text-theme-primary'>Surface finish and food-contact compliance considerations</h2>
+    <p class='mt-3 text-theme-secondary'>
+      Surface finish affects cleanability and corrosion resistance. Mill finish is the as-woven surface. Polished and pickled-and-passivated finishes remove scale and free iron; electropolishing further smooths high points and is often specified where cleanability and low particle retention matter. Cutting, welding and forming can embed free iron, so specify pickling and passivation after fabrication and verify welds and cut edges with a ferroxyl or free-iron test. A roughness of Ra 0.8 micron or finer is often quoted for hygienic food-contact surfaces, but the requirement depends on equipment design, product and customer specification; confirm it with your supplier and do not treat it as a universal legal limit. Avoid cracked or chipped coatings over carbon steel in wet or CIP service; if a polymer coating or plastic component is used, check its own food-contact compliance.
+    </p>
+    <p class='mt-3 text-theme-secondary'>
+      Compliance is documented, not assumed. There is no single FDA-approved mesh product; US buyers typically work within the FDA food-contact substance framework and hygienic equipment practice such as 3-A Sanitary Standards where applicable. In the EU, Regulation 1935/2004 sets the framework for food-contact materials and requires traceability and a Declaration of Compliance from the supplier; EU Regulation 10/2011 applies to plastic materials and articles and is relevant to polymer coatings or plastic components rather than bare stainless wire. NSF/ANSI 51-style requirements are sometimes specified for food equipment materials. Treat all of these as considerations to confirm with your mesh supplier, equipment builder and auditor; this guide does not assert that any product or supplier is certified. Ask for an EN 10204 3.1 mill certificate showing grade chemistry, a Declaration of Compliance where applicable, and migration or food-contact test data if your customer requires it.
+    </p>
+    <p class='mt-4 text-sm text-theme-secondary'>
+      Check finish-related sizing with the <a href='/tools/mesh-count-conversion/' class='accent-text font-semibold'>mesh count conversion tool</a>, compare reference openings in the <a href='/tools/micron-conversion-table/' class='accent-text font-semibold'>micron conversion table</a>, and estimate finished-mesh weight with the <a href='/tools/wire-mesh-weight-calculator/' class='accent-text font-semibold'>wire mesh weight calculator</a>.
+    </p>
+  </section>
+
+  <section class='max-w-4xl mx-auto px-4 pb-12'>
+    <h2 class='text-2xl font-bold text-theme-primary'>Choosing mesh for food filtration, grading and screening</h2>
+    <p class='mt-3 text-theme-secondary'>Start with the duty, not the mesh number.</p>
+    <div class='mt-4 grid gap-4 md:grid-cols-2'>
+      <div class='bg-theme-card border border-theme rounded-lg p-5'>
+        <h3 class='font-semibold text-theme-primary'>Filtration</h3>
+        <p class='mt-2 text-sm text-theme-secondary'>Define the particle or haze you need to remove and whether the rating is nominal or absolute. Plain weave suits general filtration and screening; twill weave is used where finer apertures need more stability; dutch weave is used for very fine absolute filtration. For critical filters, verify retention with a bubble-point or particle-retention test and state the test method on the order.</p>
+      </div>
+      <div class='bg-theme-card border border-theme rounded-lg p-5'>
+        <h3 class='font-semibold text-theme-primary'>Grading and screening</h3>
+        <p class='mt-2 text-sm text-theme-secondary'>For dry powders and granules, select an aperture that separates the target cut and account for near-size particles, moisture, fat and static, which cause blinding. If a large share of the feed is close to the aperture, consider a coarser scalping screen, a different aperture, or mechanical or ultrasonic deblinding. Check open area and wire diameter for throughput and screen life.</p>
+      </div>
+      <div class='bg-theme-card border border-theme rounded-lg p-5'>
+        <h3 class='font-semibold text-theme-primary'>Test sieves vs production cloth</h3>
+        <p class='mt-2 text-sm text-theme-secondary'>If the specification calls for an ASTM E11 or ISO 3310-1 test sieve, order the nominal sieve designation. For production woven cloth, order mesh count plus wire diameter plus clear aperture and tolerance; do not assume the nominal sieve value equals the woven cloth opening.</p>
+      </div>
+      <div class='bg-theme-card border border-theme rounded-lg p-5'>
+        <h3 class='font-semibold text-theme-primary'>Ordering checklist</h3>
+        <p class='mt-2 text-sm text-theme-secondary'>State grade, weave, mesh count, wire diameter and tolerance, clear aperture in micron or mm with tolerance, surface finish, passivation, dimensions, edge treatment, mill certificate, Declaration of Compliance and any required test reports.</p>
+      </div>
+    </div>
+    <p class='mt-4 text-sm text-theme-secondary'>
+      Translate cut points with the <a href='/tools/mesh-count-conversion/' class='accent-text font-semibold'>mesh count conversion tool</a>, look up reference openings in the <a href='/tools/micron-conversion-table/' class='accent-text font-semibold'>micron conversion table</a>, and calculate screen or roll weight with the <a href='/tools/wire-mesh-weight-calculator/' class='accent-text font-semibold'>wire mesh weight calculator</a>.
+    </p>
+  </section>
+
+  <section class='max-w-4xl mx-auto px-4 pb-12'>
+    <h2 class='text-2xl font-bold text-theme-primary'>FAQ: wire for food processing</h2>
+    <div class='mt-4 space-y-4'>
+      {faqs.map((f) => (
+        <details class='bg-theme-card border border-theme rounded-lg'>
+          <summary class='p-4 font-semibold text-theme-primary cursor-pointer'>{f.question}</summary>
+          <div class='p-4 pt-0 text-theme-secondary'>{f.answer}</div>
+        </details>
+      ))}
+    </div>
+    <FaqJsonLd items={faqs} inLanguage='en' />
+    <p class='mt-4 text-sm text-theme-secondary'>
+      Put the answers to work with the <a href='/tools/mesh-count-conversion/' class='accent-text font-semibold'>mesh count conversion tool</a>, the <a href='/tools/micron-conversion-table/' class='accent-text font-semibold'>micron conversion table</a>, and the <a href='/tools/wire-mesh-weight-calculator/' class='accent-text font-semibold'>wire mesh weight calculator</a>.
+    </p>
+  </section>
+
+  <section class='max-w-4xl mx-auto px-4 pb-12'>
+    <h2 class='text-2xl font-bold text-theme-primary'>Related reading and tools</h2>
+    <div class='mt-4 grid gap-4 md:grid-cols-2'>
+      <a href='/blog/stainless-steel-mesh-food-processing/' class='bg-theme-card border border-theme rounded-lg p-4 hover:border-theme-muted transition block'>
+        <div class='font-semibold text-theme-primary'>Stainless Steel Mesh in Food Processing</div>
+        <div class='text-sm text-theme-secondary'>Grades, regulations, weaves and hygienic design</div>
+      </a>
+      <a href='/blog/304-vs-316-stainless-steel-mesh/' class='bg-theme-card border border-theme rounded-lg p-4 hover:border-theme-muted transition block'>
+        <div class='font-semibold text-theme-primary'>304 vs 316 Stainless Mesh</div>
+        <div class='text-sm text-theme-secondary'>Corrosion test data and grade selection</div>
+      </a>
+      <a href='/blog/how-to-choose-wire-mesh-for-filtration/' class='bg-theme-card border border-theme rounded-lg p-4 hover:border-theme-muted transition block'>
+        <div class='font-semibold text-theme-primary'>Filtration Mesh Buying Guide</div>
+        <div class='text-sm text-theme-secondary'>Mesh size, weave and standards</div>
+      </a>
+      <a href='/applications/food-processing/' class='bg-theme-card border border-theme rounded-lg p-4 hover:border-theme-muted transition block'>
+        <div class='font-semibold text-theme-primary'>Food Processing Applications</div>
+        <div class='text-sm text-theme-secondary'>Hygienic design and material overview</div>
+      </a>
+    </div>
+    <p class='mt-4 text-sm text-theme-secondary'>
+      Use the <a href='/tools/mesh-count-conversion/' class='accent-text font-semibold'>mesh count conversion tool</a>, the <a href='/tools/micron-conversion-table/' class='accent-text font-semibold'>micron conversion table</a>, and the <a href='/tools/wire-mesh-weight-calculator/' class='accent-text font-semibold'>wire mesh weight calculator</a> to turn a food-processing mesh specification into numbers you can quote and order.
+    </p>
+  </section>
+</Base>
