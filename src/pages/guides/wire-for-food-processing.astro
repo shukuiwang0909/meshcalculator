@@ -166,7 +166,7 @@ const faqs = [
       Worked check for 100 mesh with 0.100 mm wire: pitch = 25.4 ÷ 100 = 0.254 mm; clear aperture = 0.254 − 0.100 = 0.154 mm = 154 micron. Recompute in inch units: 100 openings per inch is a 0.0100 inch pitch, and 0.0100 × 25.4 = 0.254 mm, which gives the same 0.154 mm aperture, or 0.00606 inch. Open area = (0.154 ÷ 0.254)² × 100 = 36.8 percent. A second check for 20 mesh with 0.400 mm wire: pitch = 25.4 ÷ 20 = 1.270 mm; aperture = 1.270 − 0.400 = 0.870 mm = 870 micron; open area = (0.870 ÷ 1.270)² × 100 = 46.9 percent.
     </p>
     <p class='mt-3 text-theme-secondary'>
-      Primary source and standards note: the calculation is the plain-weave geometry above. ASTM E11-22 (Standard Specification for Woven Wire Test Sieve Cloth and Test Sieves) and ISO 3310-1:2016 (Test sieves — Technical requirements and testing — Part 1: Test sieves of metal wire cloth) define nominal test-sieve openings. Use those nominal openings when a specification calls for an ASTM E11 or ISO 3310-1 test sieve; use the wire-diameter calculation for woven production cloth and confirm tolerances with the supplier. For example, a 100-mesh test sieve has a nominal ASTM E11 opening of 150 micron, while 100-mesh cloth made with 0.100 mm wire calculates to 154 micron.
+      Primary source and standards note: the calculation is the plain-weave geometry above. ASTM E11-22 (Standard Specification for Woven Wire Test Sieve Cloth and Test Sieves) and ISO 3310-1:2016 (Test sieves — Technical requirements and testing — Part 1: Test sieves of metal wire cloth) define nominal test-sieve openings. Use those nominal openings when a specification calls for an ASTM E11 or ISO 3310-1 test sieve; use the wire-diameter calculation for woven production cloth and confirm tolerances with the supplier. For example, a 100-mesh test sieve has a nominal ASTM E11 opening of 150 micron, while 100-mesh cloth made with 0.100 mm wire calculates to 154 micron. If the wire is quoted as an SWG or AWG gauge number rather than in millimetres, convert it first with the wire gauge conversion tool, and check twill-weave or non-stainless weights with the woven wire mesh weight calculator.
     </p>
     <p class='mt-4 text-sm text-theme-secondary'>
       Run any mesh count through the <a href='/tools/mesh-count-conversion/' class='accent-text font-semibold'>mesh count conversion tool</a>, compare nominal values in the <a href='/tools/micron-conversion-table/' class='accent-text font-semibold'>micron conversion table</a>, and convert the finished specification to kg/m² with the <a href='/tools/wire-mesh-weight-calculator/' class='accent-text font-semibold'>wire mesh weight calculator</a>.
@@ -248,6 +248,13 @@ const faqs = [
     </div>
     <p class='mt-4 text-sm text-theme-secondary'>
       Translate cut points with the <a href='/tools/mesh-count-conversion/' class='accent-text font-semibold'>mesh count conversion tool</a>, look up reference openings in the <a href='/tools/micron-conversion-table/' class='accent-text font-semibold'>micron conversion table</a>, and calculate screen or roll weight with the <a href='/tools/wire-mesh-weight-calculator/' class='accent-text font-semibold'>wire mesh weight calculator</a>.
+    </p>
+  </section>
+
+  <section class='max-w-4xl mx-auto px-4 pb-12'>
+    <h2 class='text-2xl font-bold text-theme-primary'>MeshCalculator tools for this guide</h2>
+    <p class='mt-3 text-theme-secondary'>
+      Every number in this guide can be recomputed with the site's free tools: convert a mesh count and wire diameter to a clear aperture with the <a href='/tools/mesh-count-conversion/' class='accent-text font-semibold'>mesh count conversion tool</a>, look up nominal sieve openings in the <a href='/tools/micron-conversion-table/' class='accent-text font-semibold'>micron conversion table</a>, translate a quoted SWG or AWG gauge into millimetres with the <a href='/tools/wire-gauge-conversion/' class='accent-text font-semibold'>wire gauge conversion tool</a>, and turn the finished specification into kg/m² with the <a href='/tools/woven-wire-mesh-weight-calculator/' class='accent-text font-semibold'>woven wire mesh weight calculator</a> or the combined <a href='/tools/wire-mesh-weight-calculator/' class='accent-text font-semibold'>wire mesh weight calculator</a>. Each tool shows the formula, the units and the source table it uses, and returns no result when a required input is missing.
     </p>
   </section>
 
