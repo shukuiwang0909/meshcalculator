@@ -1,0 +1,317 @@
+---
+import Base from "../../layouts/Base.astro";
+import FaqJsonLd from "../../components/FaqJsonLd.astro";
+
+const origin = "https://meshcalculator.com";
+const pageUrl = `${origin}/tools/chain-link-fence-materials-calculator/`;
+
+const title = "Chain Link Fence Materials Calculator — Fabric, Posts, Rail & Fittings | MeshCalculator";
+const description = "Free chain link fence materials calculator. Enter fence length, height, post spacing, corners, gates and top-rail length to get a complete bill of materials: fabric rolls, terminal and line posts, top rail, fittings and ties. Formulas, units and a worked example.";
+
+const faqs = [
+  {
+    question: "How many rolls of chain link fabric do I need?",
+    answer: "Fabric area = fence length × fence height. Rolls needed = fabric area ÷ (roll length × fence height), rounded up to the next whole roll. Equivalently, rolls = fence length ÷ roll length rounded up, because standard chain link fabric is sold in rolls whose width equals the fence height (e.g., 1.8 m high × 25 m long). The calculator never infers roll length — you enter the roll length printed on the supplier's datasheet.",
+  },
+  {
+    question: "How far apart should chain link fence posts be?",
+    answer: "Per the CLFMI Product Manual and ASTM F567 installation practice, line posts are typically spaced 3 m (10 ft) apart on center, and never more than 3.3 m (11 ft) for standard residential and commercial fabric. Terminal posts are used at every end, corner, and both sides of each gate. Post spacing is an explicit input in this calculator — enter the spacing your project specifies rather than relying on a default.",
+  },
+  {
+    question: "How many terminal posts does a chain link fence need?",
+    answer: "Terminal posts = 2 end posts + 1 per corner + 2 per gate (a gate hangs between two terminal posts). For a 100 m run with 2 corners and 1 single gate: 2 + 2 + 2 = 6 terminal posts. Line posts fill the straight runs between terminals: approximately fence length ÷ line post spacing, minus one for each interval already bounded by a terminal post.",
+  },
+  {
+    question: "What fittings and ties does a chain link fence installation need?",
+    answer: "For each terminal post: 1 post cap, 1 rail end (or brace band with top rail), and tension bands (commonly 3–4 per terminal post for fences up to ~2 m, more for taller fabric — the calculator takes this as an explicit input). Line posts each get 1 post cap and are tied to the fabric with tie wires (typically ~30 ties per 10 m for top and bottom rails combined; also an explicit input). Top rail is sold in fixed lengths (commonly 3 m, 4 m or 6 m / 10–20 ft), so pieces needed = fence length ÷ rail length, rounded up.",
+  },
+  {
+    question: "Does this calculator replace the chain link fence weight calculator?",
+    answer: "No — they solve different problems. The chain link fence weight calculator estimates how heavy the fabric is (kg/m² and per roll) from mesh opening and wire diameter, which matters for freight. This materials calculator counts how many rolls, posts, rails and fittings you need to build a given fence layout. Use the weight calculator after this one to check shipping weight.",
+  },
+];
+
+const extraJsonLd = [
+  {
+    "@type": "SoftwareApplication",
+    name: "Chain Link Fence Materials Calculator",
+    url: pageUrl,
+    applicationCategory: "UtilityApplication",
+    operatingSystem: "Web",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    description: "Free online calculator that turns fence length, height, post spacing, corners, gates and rail length into a complete chain link fence bill of materials with explicit formulas and units.",
+  },
+  {
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({
+      "@type": "Question",
+      name: f.question,
+      acceptedAnswer: { "@type": "Answer", text: f.answer },
+    })),
+  },
+];
+---
+<Base {title} {description} lang="en" extraJsonLd={extraJsonLd}>
+  <section class="max-w-4xl mx-auto px-4 py-12">
+    <h1 class="text-3xl font-bold text-theme-primary">Chain Link Fence Materials Calculator</h1>
+    <p class="mt-2 text-theme-secondary">
+      Estimate a complete chain link fence bill of materials — fabric rolls, terminal and line posts, top rail, fittings and tie wires — from your fence dimensions and layout. Nothing is assumed: every value below is an explicit input, and results appear only when all required inputs are valid.
+    </p>
+
+    <div class="mt-8 bg-theme-card border border-theme rounded-xl p-6 grid md:grid-cols-2 gap-6">
+      <div class="space-y-4">
+        <fieldset class="border border-theme rounded-lg p-3">
+          <legend class="text-xs font-semibold text-theme-muted uppercase tracking-wide px-1">Fence dimensions</legend>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-semibold mb-1 text-theme-primary" for="fenceLen">Fence length (m)</label>
+              <input id="fenceLen" type="number" step="0.1" min="0.1" value="100" class="w-full border border-theme rounded-lg px-3 py-2 bg-theme-card text-theme-primary" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold mb-1 text-theme-primary" for="fenceHgt">Fence height (m)</label>
+              <input id="fenceHgt" type="number" step="0.1" min="0.3" value="1.8" class="w-full border border-theme rounded-lg px-3 py-2 bg-theme-card text-theme-primary" />
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="border border-theme rounded-lg p-3">
+          <legend class="text-xs font-semibold text-theme-muted uppercase tracking-wide px-1">Fabric &amp; posts</legend>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-semibold mb-1 text-theme-primary" for="rollLen">Fabric roll length (m)</label>
+              <input id="rollLen" type="number" step="0.5" min="1" value="25" class="w-full border border-theme rounded-lg px-3 py-2 bg-theme-card text-theme-primary" />
+              <p class="text-xs text-theme-muted mt-1">Roll width = fence height</p>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold mb-1 text-theme-primary" for="postSpace">Line post spacing (m)</label>
+              <input id="postSpace" type="number" step="0.1" min="0.5" value="3" class="w-full border border-theme rounded-lg px-3 py-2 bg-theme-card text-theme-primary" />
+              <p class="text-xs text-theme-muted mt-1">Typ. 3 m (10 ft) per CLFMI / ASTM F567</p>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold mb-1 text-theme-primary" for="corners">Number of corners</label>
+              <input id="corners" type="number" step="1" min="0" value="2" class="w-full border border-theme rounded-lg px-3 py-2 bg-theme-card text-theme-primary" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold mb-1 text-theme-primary" for="gates">Number of gates</label>
+              <input id="gates" type="number" step="1" min="0" value="1" class="w-full border border-theme rounded-lg px-3 py-2 bg-theme-card text-theme-primary" />
+              <p class="text-xs text-theme-muted mt-1">2 terminal posts each; gate leaf size is quoted separately</p>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="border border-theme rounded-lg p-3">
+          <legend class="text-xs font-semibold text-theme-muted uppercase tracking-wide px-1">Top rail &amp; fastening rates</legend>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-semibold mb-1 text-theme-primary" for="railLen">Top rail piece length (m)</label>
+              <input id="railLen" type="number" step="0.5" min="0.5" value="6" class="w-full border border-theme rounded-lg px-3 py-2 bg-theme-card text-theme-primary" />
+              <p class="text-xs text-theme-muted mt-1">Common: 3, 4 or 6 m pieces</p>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold mb-1 text-theme-primary" for="bandsPer">Tension bands per terminal post</label>
+              <input id="bandsPer" type="number" step="1" min="1" value="4" class="w-full border border-theme rounded-lg px-3 py-2 bg-theme-card text-theme-primary" />
+              </div>
+            <div>
+              <label class="block text-sm font-semibold mb-1 text-theme-primary" for="tiesPer10">Tie wires per 10 m of fence</label>
+              <input id="tiesPer10" type="number" step="1" min="0" value="30" class="w-full border border-theme rounded-lg px-3 py-2 bg-theme-card text-theme-primary" />
+              <p class="text-xs text-theme-muted mt-1">Top + bottom rails combined</p>
+            </div>
+          </div>
+        </fieldset>
+
+        <p id="loadedNote" class="hidden text-xs text-theme-muted">Values loaded from a shared link. Edit any field to recalculate.</p>
+      </div>
+
+      <div class="bg-theme-tertiary rounded-lg p-6 flex flex-col border border-theme">
+        <p class="text-sm font-semibold text-theme-muted uppercase tracking-wide">Bill of materials</p>
+        <p id="bomStatus" class="mt-2 text-sm text-theme-muted">Fill in the form to see the bill of materials.</p>
+        <dl id="bomList" class="mt-3 space-y-2 text-sm hidden" aria-live="polite">
+          <div class="flex justify-between border-b border-theme pb-2"><dt class="text-theme-secondary">Chain link fabric</dt><dd id="outFabric" class="font-mono font-semibold text-theme-primary text-right">—</dd></div>
+          <div class="flex justify-between border-b border-theme pb-2"><dt class="text-theme-secondary">Fabric rolls</dt><dd id="outRolls" class="font-mono font-semibold text-theme-primary text-right">—</dd></div>
+          <div class="flex justify-between border-b border-theme pb-2"><dt class="text-theme-secondary">Terminal posts (ends, corners, gates)</dt><dd id="outTerm" class="font-mono font-semibold text-theme-primary text-right">—</dd></div>
+          <div class="flex justify-between border-b border-theme pb-2"><dt class="text-theme-secondary">Line posts</dt><dd id="outLine" class="font-mono font-semibold text-theme-primary text-right">—</dd></div>
+          <div class="flex justify-between border-b border-theme pb-2"><dt class="text-theme-secondary">Top rail pieces</dt><dd id="outRail" class="font-mono font-semibold text-theme-primary text-right">—</dd></div>
+          <div class="flex justify-between border-b border-theme pb-2"><dt class="text-theme-secondary">Rail ends (with brace bands)</dt><dd id="outRailEnds" class="font-mono font-semibold text-theme-primary text-right">—</dd></div>
+          <div class="flex justify-between border-b border-theme pb-2"><dt class="text-theme-secondary">Tension bands</dt><dd id="outBands" class="font-mono font-semibold text-theme-primary text-right">—</dd></div>
+          <div class="flex justify-between border-b border-theme pb-2"><dt class="text-theme-secondary">Post caps (all posts)</dt><dd id="outCaps" class="font-mono font-semibold text-theme-primary text-right">—</dd></div>
+          <div class="flex justify-between"><dt class="text-theme-secondary">Tie wires</dt><dd id="outTies" class="font-mono font-semibold text-theme-primary text-right">—</dd></div>
+        </dl>
+        <div class="mt-auto pt-6 flex flex-wrap gap-2">
+          <button id="copyBtn" class="accent-bg text-sm font-semibold px-4 py-2 rounded-lg hover:opacity-90 transition-opacity on-accent">Copy Result</button>
+          <button id="shareBtn" class="border border-theme text-sm font-semibold px-4 py-2 rounded-lg hover:border-theme-muted transition-colors text-theme-primary">Share Link</button>
+          <button id="printBtn" class="border border-theme text-sm font-semibold px-4 py-2 rounded-lg hover:border-theme-muted transition-colors text-theme-primary">Print</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-10 prose max-w-none text-theme-secondary">
+      <h2 class="text-xl font-bold text-theme-primary">Formulas, units and assumptions</h2>
+      <p>All quantities below are computed from your inputs only. Lengths are in metres (m), counts are whole pieces (rounded up), and areas are in square metres (m²). Missing, zero or negative values always clear the result — nothing is estimated for you.</p>
+      <ul class="space-y-2 text-sm mt-3">
+        <li><strong class="text-theme-primary">Fabric area (m²)</strong> = fence length (m) × fence height (m).</li>
+        <li><strong class="text-theme-primary">Fabric rolls</strong> = ⌈ fence length ÷ roll length ⌉. Assumes the roll width equals the fence height, which is how chain link fabric is sold (e.g. 1.8 m × 25 m rolls).</li>
+        <li><strong class="text-theme-primary">Terminal posts</strong> = 2 ends + number of corners + 2 × number of gates. Each gate hangs between two terminal posts; corners and ends need the heavier terminal post to carry tension.</li>
+        <li><strong class="text-theme-primary">Line posts</strong> = max(0, ⌈ fence length ÷ line post spacing ⌉ − 1). The −1 accounts for the interval already bounded by terminal posts at the ends of the run.</li>
+        <li><strong class="text-theme-primary">Top rail pieces</strong> = ⌈ fence length ÷ top rail piece length ⌉.</li>
+        <li><strong class="text-theme-primary">Rail ends</strong> = terminal posts (one rail end with brace band per terminal post).</li>
+        <li><strong class="text-theme-primary">Tension bands</strong> = terminal posts × tension bands per terminal post.</li>
+        <li><strong class="text-theme-primary">Post caps</strong> = terminal posts + line posts (one cap per post).</li>
+        <li><strong class="text-theme-primary">Tie wires</strong> = ⌈ fence length ÷ 10 ⌉ × ties per 10 m.</li>
+      </ul>
+      <p class="text-sm mt-4">Gate leaves, concrete, gravel and tension (bottom) wire are intentionally excluded: their quantities depend on gate leaf sizes, soil conditions and design choices this tool does not ask you for. Add them to your order separately.</p>
+
+      <h2 class="text-xl font-bold text-theme-primary mt-6">Sources for dimensions and spacing conventions</h2>
+      <ul class="space-y-2 text-sm">
+        <li><strong class="text-theme-primary">ASTM F567-21a</strong>, <em>Standard Practice for Installation of Chain-Link Fence</em> — terminal posts at ends, corners, and gate openings; line posts at 3 m (10 ft) maximum typical spacing; tension bands and caps per terminal post.</li>
+        <li><strong class="text-theme-primary">ASTM A392 / A392M-21</strong>, <em>Zinc-Coated Steel Chain-Link Fence Fabric</em> — standard fabric roll widths and lengths (e.g., 1.8 m × 25 m) referenced when entering roll dimensions.</li>
+        <li><strong class="text-theme-primary">Chain Link Fence Manufacturers Institute (CLFMI), Product Manual</strong> — post spacing conventions, top-rail piece lengths, and fitting counts used in residential and commercial installation practice.</li>
+      </ul>
+
+      <h2 class="text-xl font-bold text-theme-primary mt-6">Worked example (independently checked)</h2>
+      <p class="text-sm">Inputs: length 100 m, height 1.8 m, roll length 25 m, line post spacing 3 m, 2 corners, 1 gate, top rail pieces 6 m, 4 tension bands per terminal post, 30 ties per 10 m.</p>
+      <ul class="space-y-1 text-sm font-mono bg-theme-tertiary border border-theme rounded-lg p-4 mt-2">
+        <li>Fabric = 100 × 1.8 = <span class="text-theme-primary">180 m²</span></li>
+        <li>Rolls = ⌈100 ÷ 25⌉ = <span class="text-theme-primary">4 rolls</span></li>
+        <li>Terminal posts = 2 + 2 + 2×1 = <span class="text-theme-primary">6</span></li>
+        <li>Line posts = ⌈100 ÷ 3⌉ − 1 = 34 − 1 = <span class="text-theme-primary">33</span></li>
+        <li>Top rail pieces = ⌈100 ÷ 6⌉ = <span class="text-theme-primary">17</span></li>
+        <li>Rail ends = <span class="text-theme-primary">6</span> · Tension bands = 6 × 4 = <span class="text-theme-primary">24</span></li>
+        <li>Post caps = 6 + 33 = <span class="text-theme-primary">39</span> · Ties = 10 × 30 = <span class="text-theme-primary">300</span></li>
+      </ul>
+      <p class="text-sm mt-2">Enter these same values above to reproduce the result. The default values in the form are exactly this example.</p>
+
+      <h2 class="text-xl font-bold text-theme-primary mt-6">Practical guidance</h2>
+      <p class="text-sm">Order one spare roll of fabric and 1–2 spare posts for long runs — cutting fabric around obstructions and gate returns consumes material. On sloped ground, keep the 3 m post spacing measured along the slope, and step the fabric rather than racking it unless you ordered pre-racked "knuckle-knuckle" selvage. Always confirm post diameter and wall thickness with your supplier: terminal posts for 1.8 m commercial fabric are commonly 60 mm outside diameter or larger, per CLFMI guidance, while line posts can be lighter.</p>
+      <p class="text-sm mt-2">For freight planning, pair this materials list with the <a href="/tools/chain-link-fence-weight-calculator/" class="accent-text underline">chain link fence weight calculator</a> to convert fabric area into kilograms, and see <a href="/products/chain-link-fence/" class="accent-text underline">chain link fence specifications and factory pricing</a> for roll sizes, gauges and coatings.</p>
+    </div>
+  </section>
+
+  <FaqJsonLd items={faqs} inLanguage="en" />
+
+  <section class="max-w-6xl mx-auto px-4 py-8">
+    <h2 class="text-xl font-bold text-theme-primary mb-4">Related Tools &amp; Resources</h2>
+    <div class="grid md:grid-cols-3 gap-4">
+      <a href="/tools/chain-link-fence-weight-calculator/" class="bg-theme-card border border-theme rounded-lg p-4 hover:border-theme-primary transition block">
+        <div class="font-semibold text-theme-primary">Chain Link Fence Weight Calculator</div>
+        <div class="text-sm text-theme-secondary">Convert mesh specs and roll size into kg/m² and per-roll weight for freight</div>
+      </a>
+      <a href="/products/chain-link-fence/" class="bg-theme-card border border-theme rounded-lg p-4 hover:border-theme-primary transition block">
+        <div class="font-semibold text-theme-primary">Chain Link Fence Specs &amp; Pricing</div>
+        <div class="text-sm text-theme-secondary">Mesh sizes, wire gauges, coatings and Anping factory price ranges</div>
+      </a>
+      <a href="/blog/chain-link-vs-welded-fence-panels/" class="bg-theme-card border border-theme rounded-lg p-4 hover:border-theme-primary transition block">
+        <div class="font-semibold text-theme-primary">Chain Link vs Welded Fence Panels</div>
+        <div class="text-sm text-theme-secondary">Cost, security and lifespan comparison to choose the right fence type</div>
+      </a>
+    </div>
+  </section>
+
+  <script>
+    const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
+    const inputIds = ["fenceLen", "fenceHgt", "rollLen", "postSpace", "corners", "gates", "railLen", "bandsPer", "tiesPer10"];
+
+    function clearResults() {
+      $("bomList").classList.add("hidden");
+      $("bomStatus").textContent = "Enter valid values in every field to see the bill of materials.";
+      $("bomStatus").className = "mt-2 text-sm text-theme-muted";
+      ["outFabric", "outRolls", "outTerm", "outLine", "outRail", "outRailEnds", "outBands", "outCaps", "outTies"].forEach((id) => {
+        $(id).textContent = "—";
+      });
+    }
+
+    function num(id: string): number | null {
+      const raw = $(id).value.trim();
+      if (raw === "") return null;
+      const v = parseFloat(raw);
+      if (!isFinite(v)) return null;
+      return v;
+    }
+
+    function calc() {
+      const L = num("fenceLen"), H = num("fenceHgt"), roll = num("rollLen"),
+            sp = num("postSpace"), c = num("corners"), g = num("gates"),
+            rail = num("railLen"), bands = num("bandsPer"), ties = num("tiesPer10");
+
+      // Gate: every required value must be present, finite, and within range.
+      if (L === null || H === null || roll === null || sp === null || c === null || g === null || rail === null || bands === null || ties === null ||
+          L <= 0 || H <= 0 || roll <= 0 || sp <= 0 || c < 0 || g < 0 || rail <= 0 || bands < 1 || ties < 0 ||
+          !Number.isInteger(c) || !Number.isInteger(g) || !Number.isInteger(bands) || !Number.isInteger(ties)) {
+        clearResults();
+        $("bomStatus").textContent = "Some inputs are missing or invalid — no result is shown until every field holds a valid number.";
+        $("bomStatus").className = "mt-2 text-sm accent-text";
+        return;
+      }
+
+      const fabric = L * H;
+      const rolls = Math.ceil(L / roll);
+      const terminal = 2 + c + 2 * g;
+      const line = Math.max(0, Math.ceil(L / sp) - 1);
+      const railPieces = Math.ceil(L / rail);
+      const railEnds = terminal;
+      const totalBands = terminal * bands;
+      const caps = terminal + line;
+      const tieTotal = Math.ceil(L / 10) * ties;
+
+      $("outFabric").textContent = fabric.toFixed(1) + " m²";
+      $("outRolls").textContent = rolls + " roll(s) of " + H + " m × " + roll + " m";
+      $("outTerm").textContent = terminal + " posts (" + (2 + c) + " ends/corners + " + (2 * g) + " gate)";
+      $("outLine").textContent = line + " posts @ " + sp + " m";
+      $("outRail").textContent = railPieces + " pieces × " + rail + " m";
+      $("outRailEnds").textContent = railEnds + " sets";
+      $("outBands").textContent = totalBands + " (" + bands + " × " + terminal + " terminal posts)";
+      $("outCaps").textContent = caps + " (" + terminal + " terminal + " + line + " line)";
+      $("outTies").textContent = tieTotal + " ties";
+      $("bomList").classList.remove("hidden");
+      $("bomStatus").textContent = "Based on " + L + " m × " + H + " m fence.";
+      $("bomStatus").className = "mt-2 text-sm text-theme-secondary";
+    }
+
+    function copyResult() {
+      if ($("bomList").classList.contains("hidden")) return;
+      const text = "Chain Link Fence Materials — Bill of Materials\nFence: " + $("fenceLen").value + " m × " + $("fenceHgt").value + " m\n\n" +
+        "Fabric: " + $("outFabric").textContent + "\n" +
+        "Rolls: " + $("outRolls").textContent + "\n" +
+        "Terminal posts: " + $("outTerm").textContent + "\n" +
+        "Line posts: " + $("outLine").textContent + "\n" +
+        "Top rail: " + $("outRail").textContent + "\n" +
+        "Rail ends: " + $("outRailEnds").textContent + "\n" +
+        "Tension bands: " + $("outBands").textContent + "\n" +
+        "Post caps: " + $("outCaps").textContent + "\n" +
+        "Tie wires: " + $("outTies").textContent + "\n\nCalculated with MeshCalculator";
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = $("copyBtn"); const orig = btn.textContent;
+        btn.textContent = "Copied!"; setTimeout(() => { btn.textContent = orig; }, 2000);
+      });
+    }
+
+    function shareLink() {
+      const params = new URLSearchParams({
+        len: $("fenceLen").value, hgt: $("fenceHgt").value, roll: $("rollLen").value,
+        sp: $("postSpace").value, c: $("corners").value, g: $("gates").value,
+        rail: $("railLen").value, bands: $("bandsPer").value, ties: $("tiesPer10").value,
+      });
+      navigator.clipboard.writeText(location.origin + location.pathname + "?" + params.toString()).then(() => {
+        const btn = $("shareBtn"); const orig = btn.textContent;
+        btn.textContent = "Link Copied!"; setTimeout(() => { btn.textContent = orig; }, 2000);
+      });
+    }
+
+    // Decode a shared link. Decoded values are written into the inputs above and
+    // labelled as such; they are never mixed into the calculation silently.
+    const p = new URLSearchParams(location.search);
+    const map: Record<string, string> = { len: "fenceLen", hgt: "fenceHgt", roll: "rollLen", sp: "postSpace", c: "corners", g: "gates", rail: "railLen", bands: "bandsPer", ties: "tiesPer10" };
+    let decoded = false;
+    Object.keys(map).forEach((k) => {
+      const v = p.get(k);
+      if (v !== null && v.trim() !== "" && isFinite(parseFloat(v))) { $(map[k]).value = v; decoded = true; }
+    });
+    if (decoded) $("loadedNote").classList.remove("hidden");
+
+    inputIds.forEach((id) => $(id).addEventListener("input", calc));
+    $("printBtn").addEventListener("click", () => window.print());
+    $("copyBtn").addEventListener("click", copyResult);
+    $("shareBtn").addEventListener("click", shareLink);
+
+    calc();
+  </script>
+</Base>
