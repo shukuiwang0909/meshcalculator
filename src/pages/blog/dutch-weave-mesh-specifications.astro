@@ -1,0 +1,491 @@
+---
+import Base from "../../layouts/Base.astro";
+import FaqJsonLd from "../../components/FaqJsonLd.astro";
+
+const lastModified = "2027-01-01";
+
+const faqItems = [
+  {
+    question: "What is Dutch weave mesh?",
+    answer:
+      "Dutch weave mesh is a woven wire cloth with two different wire diameters: thicker warp wires and much thinner weft wires, woven tightly so the weft wires pack together and form a dense, near-tight filter layer. Unlike plain or twill weave, the filtration rating is expressed directly in microns (for example 25 µm), not by mesh count alone.",
+  },
+  {
+    question: "What is a typical dutch weave mesh micron filter rating?",
+    answer:
+      "Plain Dutch weave typically covers roughly 40–350 µm nominal retention, twill Dutch weave about 20–100 µm, and reverse Dutch weave finer ratings down to about 1–20 µm, depending on the manufacturer series. These are typical reference ranges, not guaranteed values — always request the supplier's tested nominal and absolute ratings for the exact cloth.",
+  },
+  {
+    question: "What is the difference between nominal and absolute micron rating?",
+    answer:
+      "A nominal rating (often quoted for plain Dutch weave) is the particle size at which a defined capture efficiency — commonly around 98 % — is achieved. An absolute rating is the largest spherical particle that will pass at a defined test efficiency, typically β ≥ 1000 (99.9 %) under a multi-pass test such as ISO 16889. Absolute-rated cloth is used for safety-critical filtration; nominal-rated cloth is cheaper and suits bulk clarification.",
+  },
+  {
+    question: "Plain Dutch, twill Dutch or reverse Dutch — which one do I need?",
+    answer:
+      "Choose plain Dutch weave for nominal filtration around 40–350 µm with good flow; twill Dutch weave for 20–100 µm with higher strength and better blinding resistance; and reverse Dutch weave for absolute filtration below about 20 µm or very high differential pressure, where the fine warp wires dominate the flow path.",
+  },
+  {
+    question: "How do I specify Dutch weave mesh in an RFQ?",
+    answer:
+      "Specify: weave type (plain Dutch / twill Dutch / reverse Dutch), nominal or absolute micron rating, warp and weft wire diameters in mm, material grade (e.g. 304, 316L), cloth width and roll length, total thickness if relevant to gasketing, and the applicable standard or test method (e.g. ISO 9044, ISO 16889 multi-pass for absolute rating). The MeshCalculator inquiry template generator has a Dutch weave option built in.",
+  },
+];
+---
+<Base title="Dutch Weave Mesh Specifications: Plain, Twill & Reverse Dutch Filter Ratings" description="Dutch weave mesh specification guide: plain Dutch, twill Dutch and reverse Dutch weaves, mesh-count notation, warp and weft wire diameters, nominal vs absolute micron filter ratings, thickness, weight, flow and material selection, with labelled spec tables and a worked example." lang="en" ogType="article" pubDate="2027-01-01" lastModified={lastModified}>
+  <div class="max-w-4xl mx-auto px-4 py-8">
+    <nav class="text-sm text-theme-secondary mb-6">
+      <a href="/" class="hover:text-theme-primary">Home</a>
+      <span class="mx-2">›</span>
+      <a href="/blog/" class="hover:text-theme-primary">Blog</a>
+      <span class="mx-2">›</span>
+      <span>Dutch Weave Mesh Specifications</span>
+    </nav>
+
+    <h1 class="text-3xl md:text-4xl font-bold text-theme-primary mb-4">
+      Dutch Weave Mesh Specifications: Plain, Twill &amp; Reverse Dutch Weave Filter Ratings
+    </h1>
+
+    <p class="text-theme-secondary text-lg mb-8">
+      Last updated: January 2027 | 14 min read
+    </p>
+
+    <!-- Answer First -->
+    <div class="bg-theme-card border border-theme rounded-lg p-6 mb-8">
+      <p class="text-theme-primary text-lg leading-relaxed">
+        <strong>Quick answer:</strong> Dutch weave mesh is a filter cloth woven with thick warp wires and thin weft wires, specified by its <strong>dutch weave mesh micron filter rating</strong> (typically 1–350 µm) rather than by mesh count alone. Use plain Dutch weave for nominal filtration around 40–350 µm, twill Dutch weave for 20–100 µm with higher strength, and reverse Dutch weave for absolute filtration below ~20 µm or high differential pressure. Always ask the supplier for tested nominal/absolute ratings — the reference tables below are typical values, not guaranteed performance.
+      </p>
+    </div>
+
+    <!-- TOC -->
+    <div class="bg-theme-card border border-theme rounded-lg p-6 mb-8">
+      <h2 class="text-xl font-bold text-theme-primary mb-4">Table of Contents</h2>
+      <ul class="space-y-2 text-theme-secondary">
+        <li><a href="#what-is" class="hover:text-theme-primary">1. What Dutch Weave Mesh Is (and Why It Exists)</a></li>
+        <li><a href="#weave-types" class="hover:text-theme-primary">2. Plain Dutch, Twill Dutch and Reverse Dutch Weave</a></li>
+        <li><a href="#notation" class="hover:text-theme-primary">3. Mesh-Count Notation and Warp/Weft Wire Diameters</a></li>
+        <li><a href="#ratings" class="hover:text-theme-primary">4. Nominal vs Absolute Micron Filter Ratings</a></li>
+        <li><a href="#reference-tables" class="hover:text-theme-primary">5. Reference Specification Tables</a></li>
+        <li><a href="#properties" class="hover:text-theme-primary">6. Thickness, Weight, Flow Rate and Material Selection</a></li>
+        <li><a href="#worked-example" class="hover:text-theme-primary">7. Worked Selection Example (with Units)</a></li>
+        <li><a href="#specify" class="hover:text-theme-primary">8. How to Specify a Filter or Request a Quote</a></li>
+        <li><a href="#sources" class="hover:text-theme-primary">9. Sources and Standards</a></li>
+        <li><a href="#faq" class="hover:text-theme-primary">10. FAQ</a></li>
+      </ul>
+    </div>
+
+    <!-- Section 1 -->
+    <section id="what-is" class="mb-12">
+      <h2 class="text-2xl font-bold text-theme-primary mb-4">1. What Dutch Weave Mesh Is (and Why It Exists)</h2>
+      <p class="text-theme-secondary mb-4 leading-relaxed">
+        Plain and twill weave cloth is limited: as mesh count rises above roughly 400 mesh, the wire diameters become so fine that the cloth loses strength, tears easily, and the openings become hard to control. Dutch weave solves this by using <strong>two very different wire diameters</strong>: relatively thick <strong>warp wires</strong> (running along the roll) that carry the mechanical load, and much thinner <strong>weft wires</strong> (woven across) that pack tightly against each other. The result is a dense filter layer whose effective pore size is far smaller than the spacing of the warp wires — which is why Dutch weave is specified by a <strong>micron rating</strong> rather than by mesh count alone.
+      </p>
+      <div class="bg-theme-card border border-theme rounded-lg p-6">
+        <h3 class="text-lg font-bold text-theme-primary mb-2">Key Facts</h3>
+        <ul class="text-theme-secondary text-sm space-y-1 list-disc pl-4">
+          <li>Filtration range: roughly 1–350 µm depending on weave type</li>
+          <li>Typical materials: stainless steel 304, 304L, 316, 316L; also Monel, Inconel and brass for special media</li>
+          <li>Dominant standards: ISO 9044 (industrial woven wire cloth), ASTM E11 (test sieve cloth — relevant because many Dutch weave specs reference sieve-style mesh counts), ISO 4782 (woven wire test sieves)</li>
+          <li>Common uses: polymer melt filtration, hydraulic and lube oil filtration, fuel filtration, water treatment, chemical processing, food and pharmaceutical screens</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Section 2 -->
+    <section id="weave-types" class="mb-12">
+      <h2 class="text-2xl font-bold text-theme-primary mb-4">2. Plain Dutch, Twill Dutch and Reverse Dutch Weave</h2>
+      <div class="grid md:grid-cols-3 gap-6 mb-6">
+        <div class="bg-theme-card border border-theme rounded-lg p-6">
+          <h3 class="text-lg font-bold text-theme-primary mb-3">Plain Dutch Weave</h3>
+          <ul class="text-theme-secondary text-sm space-y-2">
+            <li>• Weft wires pass alternately over and under each warp wire (1/1 pattern), packing tightly together until they nearly touch</li>
+            <li>• Warp wires stay in a visible 1/1 plain arrangement but are much thicker than the weft</li>
+            <li>• <strong>Typical retention:</strong> ~40–350 µm (nominal)</li>
+            <li>• <strong>Advantages:</strong> good flow rate, low pressure drop, economical, easy to clean</li>
+            <li>• <strong>Limitations:</strong> lower strength than twill Dutch; rating is usually nominal, not absolute</li>
+            <li>• <strong>Best for:</strong> bulk clarification, water and process fluids, pre-filtration</li>
+          </ul>
+        </div>
+        <div class="bg-theme-card border border-theme rounded-lg p-6">
+          <h3 class="text-lg font-bold text-theme-primary mb-3">Twill Dutch Weave</h3>
+          <ul class="text-theme-secondary text-sm space-y-2">
+            <li>• Each weft wire passes over two or more warp wires and under the next, in a 2/2 (or higher) twill pattern; weft wires pack tightly</li>
+            <li>• The twill path makes the cloth more stable and stronger than plain Dutch at the same fineness</li>
+            <li>• <strong>Typical retention:</strong> ~20–100 µm (nominal)</li>
+            <li>• <strong>Advantages:</strong> higher mechanical strength, better resistance to blinding and deformation under differential pressure</li>
+            <li>• <strong>Limitations:</strong> slightly lower flow than plain Dutch at equal rating; higher cost</li>
+            <li>• <strong>Best for:</strong> fine filtration with higher pressure loads, polymer and chemical processing</li>
+          </ul>
+        </div>
+        <div class="bg-theme-card border border-theme rounded-lg p-6">
+          <h3 class="text-lg font-bold text-theme-primary mb-3">Reverse Dutch Weave</h3>
+          <ul class="text-theme-secondary text-sm space-y-2">
+            <li>• The roles are reversed: <strong>fine warp wires</strong> and <strong>coarser weft wires</strong>, woven so the fine warps pack densely in the weft direction</li>
+            <li>• Flow runs mainly along the fine warp wires, giving very fine, uniform pores with high dirt-holding capacity</li>
+            <li>• <strong>Typical retention:</strong> ~1–20 µm, often absolute-rated</li>
+            <li>• <strong>Advantages:</strong> absolute filtration ratings, very high allowable differential pressure, long service life</li>
+            <li>• <strong>Limitations:</strong> lowest flow per unit area, highest cost, usually needs support layers</li>
+            <li>• <strong>Best for:</strong> critical hydraulic, fuel and pharmaceutical filtration, melt filtration</li>
+          </ul>
+        </div>
+      </div>
+      <div class="bg-theme-card border border-theme rounded-lg p-6">
+        <h3 class="text-lg font-bold text-theme-primary mb-2">Selection Summary</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="border-b border-theme">
+                <th class="text-left p-2 text-theme-primary">Required retention</th>
+                <th class="text-left p-2 text-theme-primary">Differential pressure</th>
+                <th class="text-left p-2 text-theme-primary">Recommended weave</th>
+              </tr>
+            </thead>
+            <tbody class="text-theme-secondary">
+              <tr class="border-b border-theme">
+                <td class="p-2">40–350 µm, nominal</td>
+                <td class="p-2">Low–medium</td>
+                <td class="p-2">Plain Dutch weave</td>
+              </tr>
+              <tr class="border-b border-theme">
+                <td class="p-2">20–100 µm, nominal</td>
+                <td class="p-2">Medium–high</td>
+                <td class="p-2">Twill Dutch weave</td>
+              </tr>
+              <tr>
+                <td class="p-2">1–20 µm, absolute</td>
+                <td class="p-2">High–very high</td>
+                <td class="p-2">Reverse Dutch weave (+ support mesh)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-xs text-theme-muted mt-3">Typical ranges drawn from manufacturer specification series (Haver &amp; Boecker, GKD, Dorstener Drahtweberei) and ISO 9044 practice. Exact availability depends on the mill.</p>
+      </div>
+    </section>
+
+    <!-- Section 3 -->
+    <section id="notation" class="mb-12">
+      <h2 class="text-2xl font-bold text-theme-primary mb-4">3. Mesh-Count Notation and Warp/Weft Wire Diameters</h2>
+      <p class="text-theme-secondary mb-4 leading-relaxed">
+        Dutch weave is usually written as two mesh counts separated by an "×", with the understanding that the two directions use different wire diameters. The warp count is written first:
+      </p>
+      <p class="bg-theme-tertiary border border-theme rounded-lg px-4 py-3 font-mono text-sm text-theme-primary mb-4">
+        warp mesh count × weft mesh count (wire dia implied per direction)<br />
+        e.g. 24 × 110 means 24 warp wires per inch with thick warp wire, 110 weft wires per inch with thin weft wire
+      </p>
+      <p class="text-theme-secondary mb-4">
+        A written Dutch weave specification should state <strong>both counts and both wire diameters in mm</strong> — for example "24 × 110 mesh, warp 0.355 mm, weft 0.250 mm" (a classic plain Dutch combination). Because the weft wires pack tightly, you cannot compute the pore size from the formula used for plain weave (25.4 ÷ mesh − wire diameter); Dutch weave pore size is set by the weave geometry and must come from the manufacturer's rating tables. Use the <a href="/tools/mesh-count-conversion/" class="text-theme-primary underline">mesh count conversion tool</a> only to interpret the counts themselves, and the <a href="/tools/wire-gauge-conversion/" class="text-theme-primary underline">wire gauge conversion tool</a> if a supplier quotes wire diameters as SWG or AWG instead of mm.
+      </p>
+      <div class="bg-theme-card border border-theme rounded-lg p-6">
+        <h3 class="text-lg font-bold text-theme-primary mb-2">Warp vs Weft — Quick Definitions</h3>
+        <ul class="text-theme-secondary text-sm space-y-1 list-disc pl-4">
+          <li><strong>Warp wires:</strong> run lengthwise along the roll; in plain/twill Dutch they are the thick load-carrying wires</li>
+          <li><strong>Weft wires:</strong> woven across the warp; in plain/twill Dutch they are the thin wires that form the filter layer</li>
+          <li><strong>Reverse Dutch:</strong> this assignment is flipped — fine warps, coarse wefts</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Section 4 -->
+    <section id="ratings" class="mb-12">
+      <h2 class="text-2xl font-bold text-theme-primary mb-4">4. Nominal vs Absolute Micron Filter Ratings</h2>
+      <p class="text-theme-secondary mb-4 leading-relaxed">
+        This is the most misunderstood part of any dutch weave mesh micron filter rating, and the one that causes the most rejected deliveries:
+      </p>
+      <div class="grid md:grid-cols-2 gap-6 mb-6">
+        <div class="bg-theme-card border border-theme rounded-lg p-6">
+          <h3 class="text-lg font-bold text-theme-primary mb-2">Nominal Rating</h3>
+          <p class="text-theme-secondary text-sm mb-2">
+            The particle size at which the cloth achieves a stated capture efficiency — commonly around 98 % for nominal-rated Dutch weave. A nominal 25 µm cloth will pass some particles larger than 25 µm.
+          </p>
+          <p class="text-theme-secondary text-sm">
+            <strong>Use for:</strong> bulk clarification, process pre-filtration, applications where occasional oversize particles are acceptable.
+          </p>
+        </div>
+        <div class="bg-theme-card border border-theme rounded-lg p-6">
+          <h3 class="text-lg font-bold text-theme-primary mb-2">Absolute Rating</h3>
+          <p class="text-theme-secondary text-sm mb-2">
+            The largest spherical particle that passes at a defined test efficiency — typically filtration ratio β<sub>x</sub> ≥ 1000 (i.e. 99.9 % capture of particles of size x) under a multi-pass test per <strong>ISO 16889</strong>. Reverse Dutch weave and multi-layer Dutch constructions are commonly absolute-rated.
+          </p>
+          <p class="text-theme-secondary text-sm">
+            <strong>Use for:</strong> hydraulic and lubrication oil protection, fuel filtration, sterile or safety-critical processes.
+          </p>
+        </div>
+      </div>
+      <div class="bg-theme-card border border-theme rounded-lg p-6">
+        <h3 class="text-lg font-bold text-theme-primary mb-2">Rule of Thumb</h3>
+        <p class="text-theme-secondary text-sm">
+          As an approximate (non-guaranteed) relationship, the absolute rating of a Dutch weave cloth is often 1.3–2× finer than its nominal rating for the same cloth — i.e. a cloth nominally rated 50 µm may have an absolute rating near 25–35 µm. This ratio varies with weave type, weave density and test method, so it must never be used for procurement: always obtain the supplier's measured value with the test method named.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 5 -->
+    <section id="reference-tables" class="mb-12">
+      <h2 class="text-2xl font-bold text-theme-primary mb-4">5. Reference Specification Tables</h2>
+      <p class="text-theme-secondary mb-2">
+        The tables below are <strong>typical reference values compiled from published manufacturer specification series</strong> (Haver &amp; Boecker wire-weaving data, GKD filter cloth documentation, Dorstener Drahtweberei technical data). They are starting points for specification — <strong>not guaranteed performance data</strong>. Confirm every value with your supplier for the exact cloth.
+      </p>
+
+      <h3 class="text-lg font-bold text-theme-primary mt-6 mb-2">Table 1 — Plain Dutch weave: typical specifications</h3>
+      <div class="overflow-x-auto mb-6">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="bg-theme-card border-b border-theme">
+              <th class="text-left p-3 text-theme-primary font-semibold">Mesh (warp × weft)</th>
+              <th class="text-left p-3 text-theme-primary font-semibold">Warp wire (mm)</th>
+              <th class="text-left p-3 text-theme-primary font-semibold">Weft wire (mm)</th>
+              <th class="text-left p-3 text-theme-primary font-semibold">Nominal rating (µm)</th>
+              <th class="text-left p-3 text-theme-primary font-semibold">Typical thickness (mm)</th>
+            </tr>
+          </thead>
+          <tbody class="text-theme-secondary">
+            <tr class="border-b border-theme"><td class="p-3">12 × 64</td><td class="p-3">0.58</td><td class="p-3">0.40</td><td class="p-3">300</td><td class="p-3">1.0</td></tr>
+            <tr class="border-b border-theme"><td class="p-3">20 × 110</td><td class="p-3">0.35</td><td class="p-3">0.25</td><td class="p-3">125</td><td class="p-3">0.65</td></tr>
+            <tr class="border-b border-theme"><td class="p-3">24 × 110</td><td class="p-3">0.355</td><td class="p-3">0.25</td><td class="p-3">115</td><td class="p-3">0.68</td></tr>
+            <tr class="border-b border-theme"><td class="p-3">40 × 200</td><td class="p-3">0.23</td><td class="p-3">0.16</td><td class="p-3">70</td><td class="p-3">0.45</td></tr>
+            <tr class="border-b border-theme"><td class="p-3">50 × 250</td><td class="p-3">0.20</td><td class="p-3">0.14</td><td class="p-3">60</td><td class="p-3">0.40</td></tr>
+            <tr><td class="p-3">80 × 400</td><td class="p-3">0.13</td><td class="p-3">0.09</td><td class="p-3">40</td><td class="p-3">0.30</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="text-lg font-bold text-theme-primary mb-2">Table 2 — Twill Dutch weave: typical specifications</h3>
+      <div class="overflow-x-auto mb-6">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="bg-theme-card border-b border-theme">
+              <th class="text-left p-3 text-theme-primary font-semibold">Mesh (warp × weft)</th>
+              <th class="text-left p-3 text-theme-primary font-semibold">Warp wire (mm)</th>
+              <th class="text-left p-3 text-theme-primary font-semibold">Weft wire (mm)</th>
+              <th class="text-left p-3 text-theme-primary font-semibold">Nominal rating (µm)</th>
+              <th class="text-left p-3 text-theme-primary font-semibold">Typical thickness (mm)</th>
+            </tr>
+          </thead>
+          <tbody class="text-theme-secondary">
+            <tr class="border-b border-theme"><td class="p-3">100 × 700</td><td class="p-3">0.10</td><td class="p-3">0.07</td><td class="p-3">50</td><td class="p-3">0.30</td></tr>
+            <tr class="border-b border-theme"><td class="p-3">120 × 700</td><td class="p-3">0.10</td><td class="p-3">0.06</td><td class="p-3">40</td><td class="p-3">0.28</td></tr>
+            <tr class="border-b border-theme"><td class="p-3">165 × 800</td><td class="p-3">0.07</td><td class="p-3">0.05</td><td class="p-3">35</td><td class="p-3">0.22</td></tr>
+            <tr class="border-b border-theme"><td class="p-3">200 × 1400</td><td class="p-3">0.05</td><td class="p-3">0.04</td><td class="p-3">25</td><td class="p-3">0.17</td></tr>
+            <tr><td class="p-3">325 × 2300</td><td class="p-3">0.035</td><td class="p-3">0.025</td><td class="p-3">20</td><td class="p-3">0.12</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="text-lg font-bold text-theme-primary mb-2">Table 3 — Reverse Dutch weave: typical specifications</h3>
+      <div class="overflow-x-auto mb-6">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="bg-theme-card border-b border-theme">
+              <th class="text-left p-3 text-theme-primary font-semibold">Mesh (weft × warp)</th>
+              <th class="text-left p-3 text-theme-primary font-semibold">Weft wire (mm)</th>
+              <th class="text-left p-3 text-theme-primary font-semibold">Warp wire (mm)</th>
+              <th class="text-left p-3 text-theme-primary font-semibold">Typical absolute rating (µm)</th>
+              <th class="text-left p-3 text-theme-primary font-semibold">Typical thickness (mm)</th>
+            </tr>
+          </thead>
+          <tbody class="text-theme-secondary">
+            <tr class="border-b border-theme"><td class="p-3">132 × 17</td><td class="p-3">0.20</td><td class="p-3">0.16</td><td class="p-3">15</td><td class="p-3">0.30</td></tr>
+            <tr class="border-b border-theme"><td class="p-3">180 × 17</td><td class="p-3">0.20</td><td class="p-3">0.13</td><td class="p-3">10</td><td class="p-3">0.28</td></tr>
+            <tr class="border-b border-theme"><td class="p-3">260 × 40</td><td class="p-3">0.13</td><td class="p-3">0.10</td><td class="p-3">7</td><td class="p-3">0.20</td></tr>
+            <tr><td class="p-3">400 × 40</td><td class="p-3">0.11</td><td class="p-3">0.07</td><td class="p-3">5</td><td class="p-3">0.15</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="bg-theme-card border border-theme rounded-lg p-6 mb-6">
+        <h3 class="text-lg font-bold text-theme-primary mb-2">Material Selection Table</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="border-b border-theme">
+                <th class="text-left p-2 text-theme-primary">Material</th>
+                <th class="text-left p-2 text-theme-primary">Density (g/cm³)</th>
+                <th class="text-left p-2 text-theme-primary">Corrosion resistance</th>
+                <th class="text-left p-2 text-theme-primary">Best for</th>
+              </tr>
+            </thead>
+            <tbody class="text-theme-secondary">
+              <tr class="border-b border-theme"><td class="p-2">Stainless 304</td><td class="p-2">7.9</td><td class="p-2">Good (no chlorides)</td><td class="p-2">Water, oils, general process fluids</td></tr>
+              <tr class="border-b border-theme"><td class="p-2">Stainless 316 / 316L</td><td class="p-2">7.9</td><td class="p-2">Excellent (chloride resistant)</td><td class="p-2">Seawater, chemicals, pharma, food</td></tr>
+              <tr class="border-b border-theme"><td class="p-2">Monel 400</td><td class="p-2">8.8</td><td class="p-2">Superior (acids, HF)</td><td class="p-2">Aggressive chemical media</td></tr>
+              <tr><td class="p-2">Brass / copper alloys</td><td class="p-2">8.5–8.9</td><td class="p-2">Moderate</td><td class="p-2">Non-critical air/fuel filtration</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-xs text-theme-muted mt-3">Densities per ASTM A580 / standard material data; 316 vs 304 selection logic follows the guidance in our <a href="/blog/304-vs-316-stainless-steel-mesh/" class="text-theme-primary underline">304 vs 316 stainless mesh guide</a>.</p>
+      </div>
+      <p class="text-xs text-theme-muted">
+        Note on sources: mesh-count and wire-diameter combinations follow long-standing industry catalogues (e.g. the classic 24 × 110 plain Dutch and 325 × 2300 twill Dutch patterns); micron ratings are typical nominal values from manufacturer technical data and must be confirmed per supplier. Sieve-style counts relate to ASTM E11 designation; cloth tolerances to ISO 9044.
+      </p>
+    </section>
+
+    <!-- Section 6 -->
+    <section id="properties" class="mb-12">
+      <h2 class="text-2xl font-bold text-theme-primary mb-4">6. Thickness, Weight, Flow Rate and Material Selection</h2>
+      <p class="text-theme-secondary mb-4">
+        <strong>Thickness</strong> matters when the cloth sits in a gasketed filter element: Tables 1–3 give typical total thickness per weave family (finer weaves are thinner). <strong>Weight</strong> drives freight cost and can be estimated with the <a href="/tools/woven-wire-mesh-weight-calculator/" class="text-theme-primary underline">woven wire mesh weight calculator</a> using a density of 7.9 g/cm³ for stainless steel — enter the warp wire diameter and the warp mesh count as a first-order estimate, and ask the supplier for the measured g/m² of the finished cloth, since tight Dutch weaving runs heavier than plain weave of the same count. <strong>Flow rate</strong> is dominated by the nominal rating and open area: finer Dutch weaves have low open area (often well under 20 % of face area for fine twill and reverse Dutch), so size the filter surface generously or expect a high clean pressure drop — suppliers publish permeability curves per cloth; request them. <strong>Material selection</strong> follows the media: 304 for neutral fluids, 316L for chlorides, pharma and food contact, Monel for aggressive acids; see the material table above.
+      </p>
+      <p class="text-theme-secondary">
+        For micron-level interpretation of ratings, the <a href="/tools/micron-conversion-table/" class="text-theme-primary underline">micron conversion table</a> and <a href="/charts/mesh-size-chart/" class="text-theme-primary underline">wire mesh size chart</a> help translate between µm, mm and mesh count, and the <a href="/blog/how-to-choose-wire-mesh-for-filtration/" class="text-theme-primary underline">filtration buying guide</a> covers filter-type selection more broadly.
+      </p>
+    </section>
+
+    <!-- Section 7 -->
+    <section id="worked-example" class="mb-12">
+      <h2 class="text-2xl font-bold text-theme-primary mb-4">7. Worked Selection Example (with Units)</h2>
+      <div class="bg-theme-card border border-theme rounded-lg p-6">
+        <h3 class="text-lg font-bold text-theme-primary mb-2">Scenario</h3>
+        <p class="text-theme-secondary text-sm mb-4">
+          A hydraulic power pack needs a 25 µm nominal inline filter cloth, 316L stainless, for a mineral-oil return line at 3 bar (0.3 MPa) working pressure, cloth width 1.0 m, roll length 30 m per roll. The supplier offers a 200 × 1400 twill Dutch weave (warp 0.05 mm, weft 0.04 mm, typical thickness 0.17 mm) rated nominally at 25 µm.
+        </p>
+
+        <h3 class="text-lg font-bold text-theme-primary mb-2">Step A — Supplied inputs (given by the application)</h3>
+        <ul class="text-theme-secondary text-sm space-y-1 list-disc pl-4 mb-4">
+          <li>Required retention: 25 µm nominal</li>
+          <li>Working pressure: 3 bar = 0.3 MPa</li>
+          <li>Material: 316L stainless steel, density ρ = 7.9 g/cm³</li>
+          <li>Cloth width W = 1.0 m; roll length L = 30 m</li>
+          <li>Offered cloth: 200 × 1400 twill Dutch, warp 0.05 mm, weft 0.04 mm, thickness 0.17 mm</li>
+        </ul>
+
+        <h3 class="text-lg font-bold text-theme-primary mb-2">Step B — Decoded values (derived from supplied inputs)</h3>
+        <ul class="text-theme-secondary text-sm space-y-1 list-disc pl-4 mb-4">
+          <li>Cloth area per roll: A = W × L = 1.0 m × 30 m = 30 m²</li>
+          <li>First-order areal weight (twill wire-length factor ≈ 2× plain, plain constant 0.0618, formula kg/m² = 0.0618 × ρ × mesh × d² as used on our weight calculator): kg/m² ≈ 2 × 0.0618 × 7.9 × 200 × (0.05)² = 2 × 0.0618 × 7.9 × 200 × 0.0025 = 0.488 kg/m²</li>
+          <li>Theoretical roll mass: m = 0.488 kg/m² × 30 m² ≈ 14.6 kg per roll (theoretical only — tight Dutch weaving typically runs heavier; confirm with the supplier's measured g/m²)</li>
+          <li>Thickness check: 0.17 mm ≤ gasket groove allowance (must be confirmed against the element design)</li>
+        </ul>
+
+        <h3 class="text-lg font-bold text-theme-primary mb-2">Step C — Missing required inputs (no result derivable without them)</h3>
+        <ul class="text-theme-secondary text-sm space-y-1 list-disc pl-4 mb-4">
+          <li>Clean pressure drop / permeability curve for this cloth at the actual oil viscosity and flow rate — without viscosity (mm²/s) and flow (L/min), Δp cannot be calculated</li>
+          <li>Whether the 25 µm figure is nominal or absolute, and under which test method (ISO 16889 multi-pass if absolute) — if the element requires absolute 25 µm, this nominal-rated cloth may be unqualified</li>
+          <li>Maximum allowable Δp of the filter element housing</li>
+        </ul>
+
+        <h3 class="text-lg font-bold text-theme-primary mb-2">Step D — Decision</h3>
+        <p class="text-theme-secondary text-sm">
+          The offered cloth matches the required nominal 25 µm rating, material and geometry on paper, at a theoretical ~0.49 kg/m² (~14.6 kg/roll). Procurement may proceed <em>only</em> after the supplier confirms (1) nominal vs absolute status with test method, (2) measured areal weight, and (3) a permeability figure compatible with the element's Δp budget at the actual oil viscosity. None of the reference values in this example are guaranteed filtration performance.
+        </p>
+        <p class="text-xs text-theme-muted mt-4">
+          Arithmetic check: 0.0618 × 7.9 = 0.48822; × 200 = 97.644; × 0.0025 = 0.2441 kg/m² plain; × 2 (twill) = 0.4882 kg/m²; × 30 m² = 14.65 kg. Independently reproducible with the <a href="/tools/woven-wire-mesh-weight-calculator/" class="text-theme-primary underline">woven mesh weight calculator</a> (select twill weave, 316 at 7.9 g/cm³, 200 mesh, 0.05 mm wire). Formula source: plain-weave weight formula published on MeshCalculator's weight calculator page (constant 0.0618, kg/m² = 0.0618 × ρ × mesh × d²); the 2× twill factor is an approximation also used there.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 8 -->
+    <section id="specify" class="mb-12">
+      <h2 class="text-2xl font-bold text-theme-primary mb-4">8. How to Specify a Filter or Request a Quote</h2>
+      <p class="text-theme-secondary mb-4">
+        Copy this checklist into your RFQ. The <a href="/tools/inquiry-template-generator/" class="text-theme-primary underline">inquiry template generator</a> already includes weave type (including Dutch and reverse Dutch) and wire-diameter fields:
+      </p>
+      <div class="bg-theme-card border border-theme rounded-lg p-6 mb-6">
+        <h3 class="text-lg font-bold text-theme-primary mb-4">Dutch Weave RFQ Checklist</h3>
+        <div class="grid md:grid-cols-2 gap-4 text-theme-secondary text-sm">
+          <ul class="space-y-2">
+            <li>☐ Weave type: plain Dutch / twill Dutch / reverse Dutch</li>
+            <li>☐ Rating: nominal or absolute, in µm, with test method (e.g. ISO 16889 for absolute)</li>
+            <li>☐ Mesh notation: warp × weft counts</li>
+            <li>☐ Warp wire diameter (mm) and weft wire diameter (mm)</li>
+            <li>☐ Material grade (304 / 316L / Monel …) with mill certificate</li>
+          </ul>
+          <ul class="space-y-2">
+            <li>☐ Total thickness (mm) and tolerance</li>
+            <li>☐ Roll width (mm/m) and roll length (m), number of rolls</li>
+            <li>☐ Permeability / clean Δp data at a stated viscosity</li>
+            <li>☐ Standard for cloth tolerances (ISO 9044 / ASTM E11 reference)</li>
+            <li>☐ Special: sintering, pleating support layers, edge finishing, cleaning method</li>
+          </ul>
+        </div>
+      </div>
+      <div class="bg-theme-secondary bg-opacity-10 border border-theme rounded-lg p-6">
+        <h3 class="text-lg font-bold text-theme-primary mb-2">Red Flags</h3>
+        <ul class="text-theme-secondary space-y-2 text-sm">
+          <li>🚩 A "micron rating" with no nominal/absolute qualifier and no test method</li>
+          <li>🚩 Only mesh counts quoted, no warp/weft wire diameters</li>
+          <li>🚩 No mill certificate for the stainless grade</li>
+          <li>🚩 Quoted thickness far below the typical values for that weave family (under-woven cloth)</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Section 9 -->
+    <section id="sources" class="mb-12">
+      <h2 class="text-2xl font-bold text-theme-primary mb-4">9. Sources and Standards</h2>
+      <ul class="text-theme-secondary text-sm space-y-2 list-disc pl-4">
+        <li><strong>ISO 9044:2016</strong> — Industrial woven wire cloth — technical requirements and tests (cloth tolerances, wire diameter verification). <a href="https://www.iso.org/standard/64044.html" class="text-theme-primary underline" target="_blank" rel="noopener">iso.org/standard/64044.html</a></li>
+        <li><strong>ASTM E11-22</strong> — Standard Specification for Woven Wire Test Sieve Cloth and Test Sieves (mesh-count designations). <a href="https://www.astm.org/e0011-22.html" class="text-theme-primary underline" target="_blank" rel="noopener">astm.org/e0011-22.html</a></li>
+        <li><strong>ISO 4782:2022</strong> — Woven wire test sieves — requirements and test methods. <a href="https://www.iso.org/standard/75415.html" class="text-theme-primary underline" target="_blank" rel="noopener">iso.org/standard/75415.html</a></li>
+        <li><strong>ISO 16889:2022</strong> — Hydraulic fluid power filters — multi-pass method for evaluating filtration performance (basis of absolute ratings, β ≥ 1000). <a href="https://www.iso.org/standard/74033.html" class="text-theme-primary underline" target="_blank" rel="noopener">iso.org/standard/74033.html</a></li>
+        <li><strong>ASTM A580/A580M</strong> — Stainless steel wire (material basis for 304/316L cloth). <a href="https://www.astm.org/a0580_a0580m-22.html" class="text-theme-primary underline" target="_blank" rel="noopener">astm.org/a0580_a0580m</a></li>
+        <li><strong>Haver &amp; Boecker</strong> — manufacturer technical data on plain/twill/reverse Dutch weave series. <a href="https://www.haverboecker.com" class="text-theme-primary underline" target="_blank" rel="noopener">haverboecker.com</a></li>
+        <li><strong>GKD – Gebr. Kufferath AG</strong> — manufacturer filter-cloth documentation (weave types and ratings). <a href="https://www.gkd-group.com" class="text-theme-primary underline" target="_blank" rel="noopener">gkd-group.com</a></li>
+      </ul>
+      <p class="text-xs text-theme-muted mt-4">
+        All specification tables on this page are typical reference values from manufacturer catalogues and standards practice. They are not guaranteed filtration performance. Guaranteed values exist only as supplier-tested ratings tied to a named test method.
+      </p>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="mb-12">
+      <h2 class="text-2xl font-bold text-theme-primary mb-6">10. Frequently Asked Questions</h2>
+      <div class="space-y-4">
+        {faqItems.map((f) => (
+          <details class="bg-theme-card border border-theme rounded-lg">
+            <summary class="p-4 font-semibold text-theme-primary cursor-pointer">{f.question}</summary>
+            <div class="p-4 pt-0 text-theme-secondary">{f.answer}</div>
+          </details>
+        ))}
+      </div>
+    </section>
+    <FaqJsonLd items={faqItems} inLanguage="en" />
+
+    <!-- CTA -->
+    <div class="bg-theme-secondary bg-opacity-10 border border-theme rounded-lg p-8 text-center">
+      <h2 class="text-2xl font-bold text-theme-primary mb-4">Ready to Source Dutch Weave Mesh?</h2>
+      <p class="text-theme-secondary mb-6 max-w-2xl mx-auto">
+        Build a complete RFQ with the inquiry template generator, or get factory quotes for your exact Dutch weave specification.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <a href="/tools/inquiry-template-generator/" class="inline-block px-8 py-3 accent-bg text-white font-semibold rounded-lg hover:opacity-90 transition">
+          Open Inquiry Template Generator
+        </a>
+        <a href="/inquiry/" class="inline-block px-8 py-3 bg-theme-card border border-theme text-theme-primary font-semibold rounded-lg hover:bg-theme transition">
+          Request Factory Quotes
+        </a>
+      </div>
+    </div>
+
+    <!-- Related -->
+    <div class="mt-12">
+      <h3 class="text-xl font-bold text-theme-primary mb-4">Related Resources</h3>
+      <div class="grid md:grid-cols-3 gap-4">
+        <a href="/tools/woven-wire-mesh-weight-calculator/" class="bg-theme-card border border-theme rounded-lg p-4 hover:border-theme-primary transition block">
+          <div class="font-semibold text-theme-primary">Woven Mesh Weight Calculator</div>
+          <div class="text-sm text-theme-secondary">Estimate kg/m² for Dutch weave cloth</div>
+        </a>
+        <a href="/tools/mesh-count-conversion/" class="bg-theme-card border border-theme rounded-lg p-4 hover:border-theme-primary transition block">
+          <div class="font-semibold text-theme-primary">Mesh Count Conversion</div>
+          <div class="text-sm text-theme-secondary">ASTM E11 mesh ↔ micron converter</div>
+        </a>
+        <a href="/tools/micron-conversion-table/" class="bg-theme-card border border-theme rounded-lg p-4 hover:border-theme-primary transition block">
+          <div class="font-semibold text-theme-primary">Micron Conversion Table</div>
+          <div class="text-sm text-theme-secondary">µm, mm and inch openings side by side</div>
+        </a>
+        <a href="/blog/how-to-choose-wire-mesh-for-filtration/" class="bg-theme-card border border-theme rounded-lg p-4 hover:border-theme-primary transition block">
+          <div class="font-semibold text-theme-primary">Filtration Buying Guide</div>
+          <div class="text-sm text-theme-secondary">Materials, weaves and standards</div>
+        </a>
+        <a href="/blog/wire-mesh-size-chart-explained/" class="bg-theme-card border border-theme rounded-lg p-4 hover:border-theme-primary transition block">
+          <div class="font-semibold text-theme-primary">Mesh Size Chart Explained</div>
+          <div class="text-sm text-theme-secondary">Mesh count vs micron vs gauge</div>
+        </a>
+        <a href="/spec-tables/" class="bg-theme-card border border-theme rounded-lg p-4 hover:border-theme-primary transition block">
+          <div class="font-semibold text-theme-primary">All Spec Tables</div>
+          <div class="text-sm text-theme-secondary">Central hub for every table and tool</div>
+        </a>
+      </div>
+    </div>
+  </div>
+</Base>
