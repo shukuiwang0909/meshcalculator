@@ -17,6 +17,7 @@
 
 ## Technical Articles
 
+- [Dutch Weave Mesh Specifications](https://meshcalculator.com/blog/dutch-weave-mesh-specifications/): Plain Dutch, twill Dutch and reverse Dutch weave specification guide. Covers mesh-count notation, warp/weft wire diameters, nominal vs absolute micron filter ratings (ISO 16889 multi-pass), thickness, weight, flow rate and material selection, with labelled reference spec tables, a worked selection example, and RFQ checklist. Typical/reference values clearly distinguished from guaranteed performance.
 - [Welded vs Woven Wire Mesh](https://meshcalculator.com/blog/welded-vs-woven-wire-mesh/): Key differences in fabrication, structure, and applications. Welded mesh: square apertures, fixed intersections, suited for construction and fencing. Woven mesh: interlocked wires, flexible, suited for filtration, screening, and infill panels.
 - [Wire Mesh Size Chart Explained](https://meshcalculator.com/blog/wire-mesh-size-chart-explained/): How to read wire mesh specifications: wire diameter × aperture × width × length. Standard aperture series, weight table for common specs, and how to convert between mesh count and aperture.
 - [304 vs 316 Stainless Steel Mesh](https://meshcalculator.com/blog/304-vs-316-stainless-steel-mesh/): When to upgrade from SS 304 to SS 316L. Key difference: molybdenum addition in 316L improves chloride resistance (marine, chemical, food processing). Price premium typically 20–35%. Corrosion potential table by environment.
