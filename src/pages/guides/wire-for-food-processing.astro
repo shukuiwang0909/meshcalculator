@@ -165,6 +165,22 @@ const faqs = [
     <p class='mt-3 text-theme-secondary'>
       Worked check for 100 mesh with 0.100 mm wire: pitch = 25.4 ÷ 100 = 0.254 mm; clear aperture = 0.254 − 0.100 = 0.154 mm = 154 micron. Recompute in inch units: 100 openings per inch is a 0.0100 inch pitch, and 0.0100 × 25.4 = 0.254 mm, which gives the same 0.154 mm aperture, or 0.00606 inch. Open area = (0.154 ÷ 0.254)² × 100 = 36.8 percent. A second check for 20 mesh with 0.400 mm wire: pitch = 25.4 ÷ 20 = 1.270 mm; aperture = 1.270 − 0.400 = 0.870 mm = 870 micron; open area = (0.870 ÷ 1.270)² × 100 = 46.9 percent.
     </p>
+    <div class='mt-4 bg-theme-card border border-theme rounded-lg p-5'>
+      <h3 class='font-semibold text-theme-primary'>Worked example: specifying a 304 sieve for dry powder grading (inputs vs derived values)</h3>
+      <p class='mt-2 text-sm text-theme-primary font-semibold'>Required inputs (supplied by the buyer or supplier — never derived)</p>
+      <ul class='mt-1 list-disc pl-5 text-sm text-theme-secondary space-y-1'>
+        <li>Mesh count: 60 openings per linear inch (chosen from the required cut point)</li>
+        <li>Wire diameter: 0.190 mm (specified with tolerance by the mesh maker)</li>
+        <li>Material: 304 stainless steel, plain weave (dry powder, neutral, low-chloride service)</li>
+      </ul>
+      <p class='mt-3 text-sm text-theme-primary font-semibold'>Derived values (computed from the inputs with the formulas above; each is independently checkable)</p>
+      <ul class='mt-1 list-disc pl-5 text-sm text-theme-secondary space-y-1'>
+        <li>Pitch = 25.4 ÷ 60 = 0.4233 mm</li>
+        <li>Clear aperture = 0.4233 − 0.190 = 0.2333 mm = 233 micron</li>
+        <li>Open area = (0.2333 ÷ 0.4233)² × 100 = 30.4 percent</li>
+      </ul>
+      <p class='mt-3 text-sm text-theme-muted'>If any required input is missing — no mesh count, no wire diameter, or an unknown grade — no derived value is produced; request the input instead of guessing. These geometric values describe woven cloth made with 0.190 mm wire, not an ASTM E11 nominal sieve opening.</p>
+    </div>
     <p class='mt-3 text-theme-secondary'>
       Primary source and standards note: the calculation is the plain-weave geometry above. ASTM E11-22 (Standard Specification for Woven Wire Test Sieve Cloth and Test Sieves) and ISO 3310-1:2016 (Test sieves — Technical requirements and testing — Part 1: Test sieves of metal wire cloth) define nominal test-sieve openings. Use those nominal openings when a specification calls for an ASTM E11 or ISO 3310-1 test sieve; use the wire-diameter calculation for woven production cloth and confirm tolerances with the supplier. For example, a 100-mesh test sieve has a nominal ASTM E11 opening of 150 micron, while 100-mesh cloth made with 0.100 mm wire calculates to 154 micron. If the wire is quoted as an SWG or AWG gauge number rather than in millimetres, convert it first with the wire gauge conversion tool, and check twill-weave or non-stainless weights with the woven wire mesh weight calculator.
     </p>
@@ -271,6 +287,13 @@ const faqs = [
     <FaqJsonLd items={faqs} inLanguage='en' />
     <p class='mt-4 text-sm text-theme-secondary'>
       Put the answers to work with the <a href='/tools/mesh-count-conversion/' class='accent-text font-semibold'>mesh count conversion tool</a>, the <a href='/tools/micron-conversion-table/' class='accent-text font-semibold'>micron conversion table</a>, and the <a href='/tools/wire-mesh-weight-calculator/' class='accent-text font-semibold'>wire mesh weight calculator</a>.
+    </p>
+  </section>
+
+  <section class='max-w-4xl mx-auto px-4 pb-12'>
+    <h2 class='text-2xl font-bold text-theme-primary'>Send a complete food-processing mesh inquiry</h2>
+    <p class='mt-3 text-theme-secondary'>
+      Once grade, mesh count, wire diameter, aperture, finish and compliance documents are fixed, turn the ordering checklist above into a ready-to-send RFQ with the <a href='/tools/inquiry-template-generator/' class='accent-text font-semibold'>inquiry template generator</a>. It builds a bilingual English and Chinese inquiry covering product type, mesh count, wire diameter, material, quantity, destination and special requirements, so suppliers can quote against the full specification instead of a vague description.
     </p>
   </section>
 
